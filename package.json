@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "description": "A calm, private home organiser for families. Runs entirely in the browser.",
+  "license": "UNLICENSED",
+  "author": "Kashmala Farooq",
   "type": "module",
   "scripts": {
     "start": "python tools/serve.py",

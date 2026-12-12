@@ -1,11 +1,13 @@
 # Contributing to Kinnest
 
-Thanks for your interest in improving Kinnest. Bug reports, accessibility fixes, documentation and focused feature ideas are all welcome.
+Thanks for your interest in Kinnest. The project is **not open source** at the moment (see [LICENSE](LICENSE)), so code contributions aren't being accepted. Bug reports, accessibility problems and feature ideas are very welcome as issues.
+
+The rest of this guide documents how the project is developed, so the code stays consistent.
 
 ## Before you start
 
 - **Bugs:** open an issue with the steps to reproduce, what you expected, what happened, and your browser and screen size. A screenshot helps.
-- **Features:** open an issue to discuss the idea before writing code, so effort isn't wasted on something that doesn't fit the project's scope (see [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md)).
+- **Features:** open an issue describing the problem it would solve. Check it fits the project's scope first (see [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md)).
 - **Never include real personal data** (names, phone numbers, documents, backups of your family's data) in issues, screenshots or test fixtures.
 
 ## Set up
@@ -19,12 +21,12 @@ npm test                  # Node 18+
 
 There are no dependencies to install. See [INSTALLATION.md](INSTALLATION.md) for details.
 
-## Making a change
+## Development workflow
 
 1. Create a branch from `main`: `git checkout -b fix/grocery-total-rounding`.
-2. Keep the change focused: one fix or feature per pull request.
+2. Keep each change focused: one fix or feature at a time.
 3. Run `npm test` and check the change in the browser (see the checklist below).
-4. Open a pull request describing **what** changed, **why**, and **how you tested it**, with before and after screenshots for visual changes.
+4. Describe **what** changed, **why**, and **how it was tested**, with before and after screenshots for visual changes.
 
 ## Code guidelines
 
@@ -77,4 +79,4 @@ Explain the *why* in the body when it isn't obvious.
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the project's [MIT License](LICENSE).
+Kinnest is © 2026 Kashmala Farooq, all rights reserved. Please don't open pull requests unless you've been invited to; if that changes, this guide will say how contributions are licensed.

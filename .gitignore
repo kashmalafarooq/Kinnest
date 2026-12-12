@@ -32,3 +32,6 @@ kinnest-expenses-*.csv
 # Environment files
 .env
 .env.*
+
+# Demo video (large; share it directly or upload to YouTube instead)
+media/

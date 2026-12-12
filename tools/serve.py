@@ -36,10 +36,19 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
             super().log_message(fmt, *args)
 
 
+class Server(socketserver.ThreadingTCPServer):
+    # Python's default queue of 5 pending connections is too small: a browser
+    # opens more than that at once while loading the page's CSS, scripts and
+    # icons, and on Windows the extra ones are refused, which leaves the app
+    # stuck on its loading screen or unable to open a page.
+    request_queue_size = 128
+    allow_reuse_address = True
+    daemon_threads = True
+
+
 if __name__ == "__main__":
     os.chdir(ROOT)
-    socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.ThreadingTCPServer(("127.0.0.1", PORT), NoCacheHandler) as httpd:
+    with Server(("127.0.0.1", PORT), NoCacheHandler) as httpd:
         print(f"Kinnest is running at http://localhost:{PORT}  (Ctrl+C to stop)")
         try:
             httpd.serve_forever()

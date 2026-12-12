@@ -9,7 +9,7 @@ A calm, private home organiser for families: groceries, money, plans, chores, he
   <img alt="Vanilla JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-B86F52">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-5E7A5B">
   <img alt="Tests" src="https://img.shields.io/badge/tests-60%20passing-5E7A5B">
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-6C8A9B">
+  <img alt="License: all rights reserved" src="https://img.shields.io/badge/license-all%20rights%20reserved-6C8A9B">
 </p>
 
 ![The Kinnest dashboard: this month's spending, the shopping list, open tasks, today's agenda and things that need attention](docs/screenshots/dashboard.png)
@@ -119,11 +119,13 @@ Read **[TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md)** for the data m
 | [FEATURES.md](FEATURES.md) | Every feature, module by module |
 | [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md) | Architecture, data model, APIs, testing |
 | [INSTALLATION.md](INSTALLATION.md) | Running, testing and hosting |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Reporting issues and development guidelines |
 | [BRANDING.md](BRANDING.md) | Name, logo, colour, type and components |
 
 ## License
 
-[MIT](LICENSE) © 2026 Kashmala Farooq
+© 2026 Kashmala Farooq. **All rights reserved.**
+
+The source code is public so it can be read and the app evaluated, but it is not open source: you may not copy, modify, redistribute or use it commercially without written permission. See [LICENSE](LICENSE).
 
 Fonts: [DM Sans](https://fonts.google.com/specimen/DM+Sans) and [Fraunces](https://fonts.google.com/specimen/Fraunces), both under the SIL Open Font License. The logo and icons are original to this project.
