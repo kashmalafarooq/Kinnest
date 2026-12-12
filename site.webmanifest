@@ -1,0 +1,14 @@
+{
+  "name": "Kinnest",
+  "short_name": "Kinnest",
+  "description": "Where your family comes together: a family and household management workspace.",
+  "start_url": "./index.html#/dashboard",
+  "display": "standalone",
+  "background_color": "#F8F4EF",
+  "theme_color": "#B86F52",
+  "icons": [
+    { "src": "assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/brand/kinnest-app-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kinnest · Brand & Design System</title>
+  <meta name="description" content="Kinnest brand identity and design system: logo, colour, typography, icons and core components.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/components.css">
+
+  <style>
+    /* Page-only layout for the brand guide (not part of the app CSS). */
+    body { padding-bottom: var(--space-16); }
+    .bg-header {
+      position: sticky; top: 0; z-index: var(--z-sticky);
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+      padding: var(--space-4) clamp(var(--space-4), 4vw, var(--space-12));
+      background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+      backdrop-filter: saturate(1.4) blur(10px);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .bg-header nav { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+    .bg-header nav a { font-size: var(--text-sm); color: var(--color-text-muted); padding: 6px 10px; border-radius: var(--radius-sm); font-weight: var(--weight-medium); }
+    .bg-header nav a:hover { background: var(--color-surface-sunken); color: var(--color-text-strong); text-decoration: none; }
+    @media (max-width: 960px) { .bg-header nav { display: none; } }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(var(--space-4), 4vw, var(--space-12)); }
+    .hero { padding: var(--space-16) 0 var(--space-12); display: grid; gap: var(--space-6); }
+    .hero h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); max-width: 16ch; }
+    .hero p { font-size: var(--text-md); color: var(--color-text-muted); max-width: 60ch; }
+
+    section { padding: var(--space-12) 0; border-top: 1px solid var(--color-border); scroll-margin-top: 80px; }
+    .section-head { display: grid; gap: var(--space-2); margin-bottom: var(--space-8); max-width: 68ch; }
+    .section-head h2 { font-size: var(--text-2xl); }
+    .section-head p { color: var(--color-text-muted); }
+    h3.sub { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text-muted); margin: var(--space-8) 0 var(--space-4); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+
+    .grid { display: grid; gap: var(--space-5); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+    .logo-tile { display: grid; grid-template-rows: 1fr auto; min-height: 220px; padding: 0; overflow: hidden; }
+    .logo-tile__stage { display: grid; place-items: center; padding: var(--space-8); }
+    .logo-tile__stage.dark { background: #1C1714; }
+    .logo-tile__stage.clay { background: var(--terracotta-500); }
+    .logo-tile__meta { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--color-border); font-size: var(--text-sm); }
+    .logo-tile__meta strong { color: var(--color-text-strong); font-weight: var(--weight-semibold); }
+
+    .anatomy { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: var(--space-8); align-items: center; }
+    @media (max-width: 760px) { .anatomy { grid-template-columns: 1fr; } }
+    .anatomy ol { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-5); }
+    .anatomy li { display: grid; grid-template-columns: 32px 1fr; gap: var(--space-3); }
+    .anatomy li span.n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--color-primary-soft); color: var(--color-primary); font-weight: 700; font-size: var(--text-sm); }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-border); }
+    .swatch { height: 84px; padding: 8px; display: flex; flex-direction: column; justify-content: flex-end; font-size: 11px; line-height: 1.3; }
+    .swatch b { font-weight: 700; }
+    .role-swatch { display: flex; gap: var(--space-3); align-items: center; }
+    .role-swatch i { width: 44px; height: 44px; border-radius: var(--radius-md); border: 1px solid var(--color-border); flex: none; }
+    .role-swatch code { font-size: 12px; color: var(--color-text-muted); }
+
+    .type-row { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-6); padding: var(--space-4) 0; border-bottom: 1px dashed var(--color-border); align-items: baseline; }
+    .type-row:last-child { border-bottom: 0; }
+    .type-row .meta { font-size: var(--text-xs); color: var(--color-text-subtle); font-family: var(--font-mono); }
+
+    .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-3); }
+    .icon-cell { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-2); border-radius: var(--radius-md); background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); }
+    .icon-cell .icon { width: 24px; height: 24px; }
+    .icon-cell small { font-size: 11px; color: var(--color-text-muted); }
+
+    .demo-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+    .scale-box { height: 96px; display: grid; place-items: center; background: var(--color-surface); border: 1px solid var(--color-border); font-size: var(--text-sm); color: var(--color-text-muted); }
+
+    .list-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+    .list-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .list-item__body { flex: 1; min-width: 0; }
+    .list-item__title { font-weight: var(--weight-semibold); color: var(--color-text-strong); }
+    .list-item__meta { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+    .on-dark { display: none; }
+    :root[data-theme="dark"] .on-light { display: none; }
+    :root[data-theme="dark"] .on-dark { display: block; }
+
+    .footer-note { margin-top: var(--space-12); font-size: var(--text-sm); color: var(--color-text-muted); }
+  </style>
+</head>
+<body>
+
+<header class="bg-header">
+  <a href="#top" aria-label="Kinnest brand guide home">
+    <img class="on-light" src="kinnest-logo.svg" alt="Kinnest" height="30">
+    <img class="on-dark" src="kinnest-logo-dark.svg" alt="Kinnest" height="30">
+  </a>
+  <nav aria-label="Sections">
+    <a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#type">Typography</a>
+    <a href="#icons">Icons</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a>
+    <a href="#cards">Cards</a><a href="#shape">Radius & Shadow</a>
+  </nav>
+  <button class="btn btn--secondary btn--sm" id="themeToggle" type="button" aria-pressed="false">
+    <span data-icon="moon"></span><span class="label">Dark mode</span>
+  </button>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <span class="eyebrow">Brand & Design System · v1.0</span>
+    <h1>Where your family comes together.</h1>
+    <p>Kinnest is a family and household management platform. This page is the living reference for its identity: the logo, colour, typography, iconography and the core components every screen is built from.</p>
+  </div>
+
+  <!-- ================= LOGO ================= -->
+  <section id="logo">
+    <div class="section-head">
+      <span class="eyebrow">01 · Logo</span>
+      <h2>The Kinnest mark</h2>
+      <p>An original mark made of three simple forms. It reads as a home at small sizes and as a story up close.</p>
+    </div>
+
+    <div class="card anatomy">
+      <img src="kinnest-mark.svg" alt="Kinnest mark" style="width:100%;max-width:300px;margin:auto">
+      <ol>
+        <li><span class="n">1</span><div><strong>The roof.</strong> <span class="text-muted">Shelter and safety. One household under one roof.</span></div></li>
+        <li><span class="n">2</span><div><strong>The kin.</strong> <span class="text-muted">A single point at the centre of the home: the family member everything revolves around. It is echoed by the dot over the <em>i</em> in the wordmark.</span></div></li>
+        <li><span class="n">3</span><div><strong>The nest.</strong> <span class="text-muted">A solid, cradling bowl: the organised space the family builds together.</span></div></li>
+        <li><span class="n">✦</span><div class="text-muted">Built on a 48-unit grid with rounded caps that match the monoline wordmark. The wordmark is custom-drawn, not typeset, so it renders identically everywhere without font files.</div></li>
+      </ol>
+    </div>
+
+    <h3 class="sub">Logo suite</h3>
+    <div class="grid grid-2">
+      <figure class="card logo-tile" style="margin:0"><div class="logo-tile__stage"><img src="kinnest-logo.svg" alt="Primary logo" height="64"></div>
+        <figcaption class="logo-tile__meta"><strong>Primary logo</strong><a href="kinnest-logo.svg" download>kinnest-logo.svg</a></figcaption></figure>
+      <figure class="card logo-tile" style="margin:0"><div class="logo-tile__stage dark"><img src="kinnest-logo-dark.svg" alt="Logo for dark backgrounds" height="64"></div>
+        <figcaption class="logo-tile__meta"><strong>Dark backgrounds</strong><a href="kinnest-logo-dark.svg" download>kinnest-logo-dark.svg</a></figcaption></figure>
+      <figure class="card logo-tile" style="margin:0"><div class="logo-tile__stage"><img src="kinnest-logo-stacked.svg" alt="Stacked logo" height="132"></div>
+        <figcaption class="logo-tile__meta"><strong>Stacked: splash & README</strong><a href="kinnest-logo-stacked.svg" download>kinnest-logo-stacked.svg</a></figcaption></figure>
+      <figure class="card logo-tile" style="margin:0"><div class="logo-tile__stage dark"><img src="kinnest-logo-stacked-dark.svg" alt="Stacked logo, dark" height="132"></div>
+        <figcaption class="logo-tile__meta"><strong>Stacked, dark</strong><a href="kinnest-logo-stacked-dark.svg" download>kinnest-logo-stacked-dark.svg</a></figcaption></figure>
+    </div>
+
+    <div class="grid grid-4" style="margin-top:var(--space-5)">
+      <figure class="card logo-tile" style="margin:0;min-height:180px"><div class="logo-tile__stage"><img src="kinnest-mark.svg" alt="Icon-only mark" height="72"></div>
+        <figcaption class="logo-tile__meta"><strong>Icon only</strong><a href="kinnest-mark.svg" download>SVG</a></figcaption></figure>
+      <figure class="card logo-tile" style="margin:0;min-height:180px"><div class="logo-tile__stage"><img src="kinnest-app-icon.svg" alt="App icon" height="72"></div>
+        <figcaption class="logo-tile__meta"><strong>App icon</strong><a href="kinnest-app-icon.svg" download>SVG</a></figcaption></figure>
+      <figure class="card logo-tile" style="margin:0;min-height:180px"><div class="logo-tile__stage"><div class="demo-row"><img src="favicon.svg" alt="Favicon 48px" width="48"><img src="favicon.svg" alt="Favicon 32px" width="32"><img src="favicon-16.png" alt="Favicon 16px" width="16"></div></div>
+        <figcaption class="logo-tile__meta"><strong>Favicon</strong><a href="favicon.ico" download>ICO</a></figcaption></figure>
+      <figure class="card logo-tile" style="margin:0;min-height:180px"><div class="logo-tile__stage"><img class="on-light" src="kinnest-sidebar.svg" alt="Sidebar logo" height="40"><img class="on-dark" src="kinnest-sidebar-dark.svg" alt="Sidebar logo, dark" height="40"></div>
+        <figcaption class="logo-tile__meta"><strong>Sidebar</strong><a href="kinnest-sidebar.svg" download>SVG</a></figcaption></figure>
+    </div>
+
+    <h3 class="sub">Usage rules</h3>
+    <div class="grid grid-3">
+      <div class="card card--flat"><h3>Clear space</h3><p class="text-muted text-sm" style="margin-top:6px">Keep a margin of at least the height of the roof stroke × 3 (≈ the kin dot diameter × 2) on every side.</p></div>
+      <div class="card card--flat"><h3>Minimum size</h3><p class="text-muted text-sm" style="margin-top:6px">Horizontal logo: 96 px wide. Mark alone: 20 px. Below 24 px, always use the favicon tile.</p></div>
+      <div class="card card--flat"><h3>Don't</h3><p class="text-muted text-sm" style="margin-top:6px">Recolour outside the palette, stretch, add effects or shadows, rotate, or typeset the wordmark in another font.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= COLOUR ================= -->
+  <section id="colour">
+    <div class="section-head">
+      <span class="eyebrow">02 · Colour</span>
+      <h2>Warm, earthy, calm</h2>
+      <p>Terracotta, clay and sand, with muted supporting hues for status and charts. No purples, no neon, no heavy gradients. Every text pairing meets WCAG AA contrast.</p>
+    </div>
+
+    <div id="scales" class="grid" style="gap:var(--space-6)"></div>
+
+    <h3 class="sub">Semantic roles (switch theme to compare)</h3>
+    <div class="grid grid-4" id="roles"></div>
+
+    <h3 class="sub">Chart palette</h3>
+    <div class="card"><div class="demo-row" id="chartPalette"></div></div>
+  </section>
+
+  <!-- ================= TYPE ================= -->
+  <section id="type">
+    <div class="section-head">
+      <span class="eyebrow">03 · Typography</span>
+      <h2>Fraunces & DM Sans</h2>
+      <p><strong>Fraunces</strong>, a soft, warm serif, gives headings and key numbers a crafted, editorial feel. <strong>DM Sans</strong>, a clean geometric sans, keeps every interface element crisp and readable. Both are open-source (SIL OFL) Google Fonts.</p>
+    </div>
+    <div class="card">
+      <div class="type-row"><span class="meta">Display · 48 / 600</span><span class="display" style="font-size:var(--text-4xl)">Good evening, Ayesha</span></div>
+      <div class="type-row"><span class="meta">H1 · 30 / 600</span><h1>Family calendar</h1></div>
+      <div class="type-row"><span class="meta">H2 · 20 / 600</span><h2>Upcoming this week</h2></div>
+      <div class="type-row"><span class="meta">H3 · 17 / 600</span><h3>Grocery shopping</h3></div>
+      <div class="type-row"><span class="meta">Body · 15 / 400</span><p>Plan the week, share the load and keep every important date in one calm, organised place.</p></div>
+      <div class="type-row"><span class="meta">Small · 13 / 400</span><p class="text-sm text-muted">Added by Ali · 2 hours ago</p></div>
+      <div class="type-row"><span class="meta">Eyebrow · 12 / 600</span><span class="eyebrow">Your family space</span></div>
+      <div class="type-row"><span class="meta">Stat · Fraunces</span><span class="stat-value">Rs 48,250</span></div>
+    </div>
+  </section>
+
+  <!-- ================= ICONS ================= -->
+  <section id="icons">
+    <div class="section-head">
+      <span class="eyebrow">04 · Iconography</span>
+      <h2>Monoline icons</h2>
+      <p>Original icons on a 24 px grid, 1.75 px stroke, rounded caps and joins: the same hand as the wordmark. They inherit the text colour and adapt to both themes.</p>
+    </div>
+    <div class="icon-grid" id="iconGrid"></div>
+    <h3 class="sub">Icon badges</h3>
+    <div class="demo-row">
+      <span class="icon-badge" data-icon="groceries"></span>
+      <span class="icon-badge icon-badge--sage" data-icon="chores"></span>
+      <span class="icon-badge icon-badge--ochre" data-icon="dates"></span>
+      <span class="icon-badge icon-badge--slate" data-icon="calendar"></span>
+      <span class="icon-badge icon-badge--brick" data-icon="medicine"></span>
+    </div>
+  </section>
+
+  <!-- ================= BUTTONS ================= -->
+  <section id="buttons">
+    <div class="section-head">
+      <span class="eyebrow">05 · Buttons</span>
+      <h2>Buttons</h2>
+      <p>One primary action per view. Primary uses the accessible terracotta (#99533A) so white labels pass AA contrast.</p>
+    </div>
+    <div class="card grid" style="gap:var(--space-6)">
+      <div class="demo-row">
+        <button class="btn btn--primary" type="button"><span data-icon="plus"></span>Add expense</button>
+        <button class="btn btn--secondary" type="button">Secondary</button>
+        <button class="btn btn--soft" type="button">Soft</button>
+        <button class="btn btn--ghost" type="button">Ghost</button>
+        <button class="btn btn--danger" type="button"><span data-icon="trash"></span>Delete</button>
+      </div>
+      <div class="demo-row">
+        <button class="btn btn--primary btn--lg" type="button">Large</button>
+        <button class="btn btn--primary" type="button">Default</button>
+        <button class="btn btn--primary btn--sm" type="button">Small</button>
+        <button class="btn btn--secondary btn--icon" type="button" aria-label="Edit"><span data-icon="edit"></span></button>
+        <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="More options"><span data-icon="more"></span></button>
+      </div>
+      <div class="demo-row">
+        <button class="btn btn--primary" type="button" disabled>Disabled</button>
+        <button class="btn btn--primary is-loading" type="button" aria-busy="true">Saving</button>
+        <button class="btn btn--secondary is-loading" type="button" aria-busy="true">Loading</button>
+      </div>
+      <div class="demo-row">
+        <button class="chip is-active" type="button" aria-pressed="true">All</button>
+        <button class="chip" type="button" aria-pressed="false">Pending</button>
+        <button class="chip" type="button" aria-pressed="false">Purchased</button>
+        <button class="chip" type="button" aria-pressed="false">Dairy</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FORMS ================= -->
+  <section id="forms">
+    <div class="section-head">
+      <span class="eyebrow">06 · Form fields</span>
+      <h2>Inputs</h2>
+      <p>44 px tall, softly inset, with a terracotta focus ring. Errors are announced in text, never by colour alone.</p>
+    </div>
+    <div class="card grid grid-2" style="gap:var(--space-5)">
+      <label class="field"><span class="field__label">Item name <span class="req" aria-hidden="true">*</span></span>
+        <input class="input" type="text" placeholder="e.g. Basmati rice"><span class="field__hint">What do you need to buy?</span></label>
+      <label class="field"><span class="field__label">Category</span>
+        <select class="select"><option>Pantry</option><option>Dairy</option><option>Produce</option></select></label>
+      <label class="field has-error"><span class="field__label">Amount <span class="req" aria-hidden="true">*</span></span>
+        <input class="input" type="number" value="-200" aria-invalid="true"><span class="field__error">Amount must be greater than zero.</span></label>
+      <div class="field"><span class="field__label">Search</span>
+        <div class="input-group"><span data-icon="search"></span><input class="input" type="search" placeholder="Search everything…" aria-label="Search"></div></div>
+      <label class="field" style="grid-column:1/-1"><span class="field__label">Notes</span>
+        <textarea class="textarea" placeholder="Add a short note for the family…"></textarea></label>
+      <div class="demo-row" style="gap:var(--space-6)">
+        <label class="checkbox"><input type="checkbox" checked> Purchased</label>
+        <label class="checkbox"><input type="checkbox"> Recurring</label>
+        <label class="switch"><input type="checkbox" checked> Notifications</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CARDS ================= -->
+  <section id="cards">
+    <div class="section-head">
+      <span class="eyebrow">07 · Cards</span>
+      <h2>Cards</h2>
+      <p>Cream surfaces, 16 px radius, a hairline border and soft warm shadow. Content leads: a quiet header, one clear number or list, and an optional footer action.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card stat-card">
+        <div class="stat-card__top"><span class="stat-card__label">Spent this month</span><span class="icon-badge" data-icon="expenses"></span></div>
+        <span class="stat-value">Rs 48,250</span>
+        <div class="progress progress--warning" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Budget used"><div class="progress__bar" style="width:80%"></div></div>
+        <span class="stat-card__meta">80% of Rs 60,000 budget · <span style="color:var(--color-warning);font-weight:600">Rs 11,750 left</span></span>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-card__top"><span class="stat-card__label">Chores done</span><span class="icon-badge icon-badge--sage" data-icon="chores"></span></div>
+        <span class="stat-value">12<span class="text-subtle" style="font-size:var(--text-xl)"> / 16</span></span>
+        <div class="progress progress--success"><div class="progress__bar" style="width:75%"></div></div>
+        <span class="stat-card__meta"><span class="badge badge--danger badge--dot">2 overdue</span></span>
+      </article>
+      <article class="card card--accent stat-card">
+        <div class="stat-card__top"><span class="stat-card__label">Next family date</span><span class="icon-badge icon-badge--ochre" data-icon="dates"></span></div>
+        <span class="stat-value">4 <span style="font-size:var(--text-xl)">days</span></span>
+        <span class="stat-card__meta">Ammi's birthday · Monday, 15 Dec</span>
+      </article>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:var(--space-5)">
+      <article class="card">
+        <header class="card__header">
+          <div><h3 class="card__title">Upcoming reminders</h3><p class="card__subtitle">Next 7 days</p></div>
+          <button class="btn btn--ghost btn--sm" type="button">View all<span data-icon="arrow-right"></span></button>
+        </header>
+        <div class="list-item"><span class="icon-badge icon-badge--brick" data-icon="medicine"></span><div class="list-item__body"><div class="list-item__title">Refill blood-pressure tablets</div><div class="list-item__meta">Tomorrow · 9:00 AM</div></div><span class="badge badge--warning">Soon</span></div>
+        <div class="list-item"><span class="icon-badge icon-badge--slate" data-icon="calendar"></span><div class="list-item__body"><div class="list-item__title">Parent–teacher meeting</div><div class="list-item__meta">Thu, 18 Dec · 4:30 PM</div></div><div class="avatar-stack"><span class="avatar avatar--sm">A</span><span class="avatar avatar--sm" style="background:var(--color-success-soft);color:var(--color-success)">S</span></div></div>
+        <div class="list-item"><span class="icon-badge" data-icon="expenses"></span><div class="list-item__body"><div class="list-item__title">Electricity bill due</div><div class="list-item__meta">Sat, 20 Dec</div></div><span class="badge badge--info">Bills</span></div>
+      </article>
+
+      <article class="card" style="display:grid;place-items:center;text-align:center;gap:var(--space-3);padding:var(--space-10) var(--space-6)">
+        <span class="icon-badge" data-icon="groceries" style="width:56px;height:56px;border-radius:var(--radius-lg)"></span>
+        <h3>Your list is empty</h3>
+        <p class="text-muted" style="max-width:32ch">Add the first item and everyone in the family will see it instantly.</p>
+        <button class="btn btn--primary" type="button"><span data-icon="plus"></span>Add grocery item</button>
+        <span class="eyebrow" style="margin-top:var(--space-2)">Empty state pattern</span>
+      </article>
+    </div>
+
+    <h3 class="sub">Badges & avatars</h3>
+    <div class="demo-row">
+      <span class="badge">Default</span><span class="badge badge--brand">Brand</span><span class="badge badge--success badge--dot">Completed</span>
+      <span class="badge badge--warning badge--dot">Due soon</span><span class="badge badge--danger badge--dot">Overdue</span><span class="badge badge--info">Info</span>
+      <span class="avatar avatar--lg">AF</span><span class="avatar">K</span><span class="avatar avatar--sm">M</span>
+    </div>
+  </section>
+
+  <!-- ================= SHAPE ================= -->
+  <section id="shape">
+    <div class="section-head">
+      <span class="eyebrow">08 · Radius, shadow & spacing</span>
+      <h2>Soft, consistent geometry</h2>
+      <p>Rounded but never bubbly. Shadows are warm-tinted and layered, so cards lift gently off the cream background instead of floating in grey.</p>
+    </div>
+    <div class="grid grid-4" id="radii"></div>
+    <div class="grid grid-4" id="shadows" style="margin-top:var(--space-5)"></div>
+    <p class="footer-note">Spacing follows a 4 px base: 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64. Motion uses a 200 ms ease-out curve and respects “reduce motion”. All values live in <code>css/tokens.css</code>.</p>
+  </section>
+
+</main>
+
+<script type="module">
+  import { icon, ICON_NAMES } from "../../js/core/icons.js";
+
+  // Inject icons into any [data-icon] placeholder.
+  const renderIcons = (root = document) =>
+    root.querySelectorAll("[data-icon]").forEach((el) => {
+      const svg = icon(el.dataset.icon);
+      if (el.classList.contains("icon-badge")) el.innerHTML = svg;
+      else el.outerHTML = svg;
+    });
+
+  // Icon grid
+  document.getElementById("iconGrid").innerHTML = ICON_NAMES
+    .map((n) => `<div class="icon-cell">${icon(n)}<small>${n}</small></div>`).join("");
+
+  // Colour scales
+  const scales = {
+    Terracotta: ["terracotta", [50,100,200,300,400,500,600,700,800,900]],
+    Sand: ["sand", [0,50,100,200,300,400,500,600,700,800,900]],
+  };
+  const css = getComputedStyle(document.documentElement);
+  const isDark = (hex) => {
+    const n = parseInt(hex.replace("#", ""), 16);
+    const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 150;
+  };
+  document.getElementById("scales").innerHTML = Object.entries(scales).map(([label, [key, steps]]) => {
+    const cells = steps.map((s) => {
+      const hex = css.getPropertyValue(`--${key}-${s}`).trim();
+      return `<div class="swatch" style="background:${hex};color:${isDark(hex) ? "#FFFCF8" : "#2E241F"}"><b>${s}</b>${hex}</div>`;
+    }).join("");
+    return `<div><h3 class="sub" style="margin-top:0">${label}</h3><div class="swatch-row">${cells}</div></div>`;
+  }).join("") + `<div><h3 class="sub" style="margin-top:0">Supporting hues</h3><div class="swatch-row">${
+    ["sage","ochre","brick","slate","rose"].map((k) => {
+      const hex = css.getPropertyValue(`--${k}-500`).trim();
+      return `<div class="swatch" style="background:${hex};color:#FFFCF8"><b>${k}</b>${hex}</div>`;
+    }).join("")}</div></div>`;
+
+  // Semantic roles: live values, so they update with the theme
+  const roles = ["bg","surface","surface-sunken","border","text","text-muted","brand","primary","success","warning","danger","info"];
+  const renderRoles = () => {
+    const s = getComputedStyle(document.documentElement);
+    document.getElementById("roles").innerHTML = roles.map((r) =>
+      `<div class="role-swatch"><i style="background:var(--color-${r})"></i><div><strong class="text-sm">${r}</strong><br><code>${s.getPropertyValue(`--color-${r}`).trim()}</code></div></div>`
+    ).join("");
+  };
+  renderRoles();
+
+  document.getElementById("chartPalette").innerHTML = [1,2,3,4,5,6]
+    .map((i) => `<div style="display:grid;gap:6px;justify-items:center"><span style="width:56px;height:56px;border-radius:var(--radius-md);background:var(--chart-${i})"></span><small class="text-muted">chart-${i}</small></div>`).join("");
+
+  // Radius & shadow scales
+  document.getElementById("radii").innerHTML = ["xs","sm","md","lg","xl","pill"]
+    .map((r) => `<div class="scale-box" style="border-radius:var(--radius-${r})">radius-${r} · ${css.getPropertyValue(`--radius-${r}`).trim()}</div>`).join("");
+  document.getElementById("shadows").innerHTML = ["xs","sm","md","lg"]
+    .map((s) => `<div class="scale-box" style="border-radius:var(--radius-lg);box-shadow:var(--shadow-${s});border-color:transparent">shadow-${s}</div>`).join("");
+
+  renderIcons();
+
+  // Theme toggle (stored so the choice survives refresh)
+  const toggle = document.getElementById("themeToggle");
+  const apply = (theme) => {
+    document.documentElement.dataset.theme = theme;
+    toggle.setAttribute("aria-pressed", String(theme === "dark"));
+    toggle.querySelector(".label").textContent = theme === "dark" ? "Light mode" : "Dark mode";
+    toggle.querySelector("svg")?.remove();
+    toggle.insertAdjacentHTML("afterbegin", icon(theme === "dark" ? "sun" : "moon"));
+    renderRoles();
+  };
+  let saved = null;
+  try { saved = localStorage.getItem("kinnest.brandGuide.theme"); } catch { /* storage unavailable */ }
+  apply(saved === "dark" ? "dark" : "light");
+  toggle.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("kinnest.brandGuide.theme", next); } catch { /* ignore */ }
+    apply(next);
+  });
+</script>
+</body>
+</html>

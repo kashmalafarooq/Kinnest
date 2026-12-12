@@ -1,0 +1,220 @@
+/* ==========================================================================
+   Kinnest Design Tokens
+   --------------------------------------------------------------------------
+   The single source of truth for colour, type, spacing, radius, shadow and
+   motion. Components must use these variables, never raw hex values.
+
+   Theming: light is the default. Dark mode is applied with
+   <html data-theme="dark">. A "system" preference is resolved to light or
+   dark by the app at runtime (prefers-color-scheme).
+   Contrast notes (WCAG 2.1) are documented in BRANDING.md, Part II.
+   ========================================================================== */
+
+:root {
+  /* ---- Brand palette: Terracotta -------------------------------------- */
+  --terracotta-50:  #FBF3EE;
+  --terracotta-100: #F6E4DA;
+  --terracotta-200: #EDC9B6;
+  --terracotta-300: #E0AA8F;
+  --terracotta-400: #D99A7B;   /* "Clay": secondary brand colour */
+  --terracotta-500: #B86F52;   /* Brand terracotta: logo, highlights */
+  --terracotta-600: #99533A;   /* Action colour: AA with white and on terracotta-100 */
+  --terracotta-700: #8A4A33;
+  --terracotta-800: #6C3A29;
+  --terracotta-900: #4E2B1F;
+
+  /* ---- Warm neutrals --------------------------------------------------- */
+  --sand-0:   #FFFCF8;   /* card */
+  --sand-50:  #F8F4EF;   /* app background */
+  --sand-100: #F2EBE3;   /* subtle fill, hover */
+  --sand-200: #E9DED1;   /* beige: dividers, chips */
+  --sand-300: #DCCEBF;   /* input borders */
+  --sand-400: #BFAF9F;
+  --sand-500: #716962;   /* subtle text (placeholders, meta): AA on every light surface */
+  --sand-600: #685D55;   /* muted text: AA even on chips (sand-200) */
+  --sand-700: #5B4D45;
+  --sand-800: #44352E;   /* body text */
+  --sand-900: #2E241F;   /* headings */
+
+  /* ---- Supporting hues (muted & earthy, never neon) -------------------- */
+  --sage-100:  #E7EEE4;  --sage-500:  #7D9A78;  --sage-700:  #567053;
+  --ochre-100: #F7ECD6;  --ochre-500: #D4A24C;  --ochre-700: #8D621C;
+  --brick-100: #F6E0DC;  --brick-500: #C2574C;  --brick-700: #A8423A;
+  --slate-100: #E3EBF0;  --slate-500: #6C8A9B;  --slate-700: #4D6C7F;
+  --rose-100:  #F5E4E2;  --rose-500:  #C98B8B;  --rose-700:  #8F5757;
+
+  /* ---- Semantic colour roles (light) ----------------------------------- */
+  --color-bg:              var(--sand-50);
+  --color-surface:         var(--sand-0);
+  --color-surface-sunken:  var(--sand-100);
+  --color-surface-raised:  #FFFFFF;
+  --color-border:          var(--sand-200);
+  --color-border-strong:   var(--sand-300);
+
+  --color-text:            var(--sand-800);
+  --color-text-strong:     var(--sand-900);
+  --color-text-muted:      var(--sand-600);
+  --color-text-subtle:     var(--sand-500);
+  --color-text-on-primary: #FFFFFF;
+  --color-text-on-danger:  #FFFFFF;
+
+  --color-brand:           var(--terracotta-500);
+  --color-brand-soft:      var(--terracotta-50);
+  --color-primary:         var(--terracotta-600);
+  --color-primary-hover:   var(--terracotta-700);
+  --color-primary-active:  var(--terracotta-800);
+  --color-primary-soft:    var(--terracotta-100);
+  --color-link:            var(--terracotta-600);
+
+  --color-success:      var(--sage-700);   --color-success-soft: var(--sage-100);
+  --color-warning:      var(--ochre-700);  --color-warning-soft: var(--ochre-100);
+  --color-danger:       var(--brick-700);  --color-danger-soft:  var(--brick-100);
+  --color-info:         var(--slate-700);  --color-info-soft:    var(--slate-100);
+
+  --color-focus-ring: rgba(153, 83, 58, 0.35);
+  --color-overlay:    rgba(46, 36, 31, 0.42);
+
+  /* Chart series: ordered for maximum distinction in a warm palette */
+  /* Chart palette: brand hue families with enough chroma and spread to stay
+     distinguishable for colour-blind readers. Validated with the dataviz
+     palette checker (light: CVD ΔE ≥ 11, normal ΔE ≥ 20; ochre needs labels). */
+  --chart-1: #B4552F; /* terracotta */
+  --chart-2: #3574B3; /* slate blue */
+  --chart-3: #D19A2A; /* ochre */
+  --chart-4: #3B8C58; /* sage green */
+  --chart-5: #86441C; /* umber */
+  --chart-6: #1E9EAC; /* teal */
+  --chart-grid: var(--sand-200);
+
+  /* ---- Typography ------------------------------------------------------ */
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "DM Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --text-xs:   0.75rem;    /* 12px: captions, badges */
+  --text-sm:   0.8125rem;  /* 13px: meta, table cells */
+  --text-base: 0.9375rem;  /* 15px: body / UI default */
+  --text-md:   1.0625rem;  /* 17px: card titles */
+  --text-lg:   1.25rem;    /* 20px: section headings */
+  --text-xl:   1.5rem;     /* 24px: page titles (mobile) */
+  --text-2xl:  1.875rem;   /* 30px: page titles */
+  --text-3xl:  2.375rem;   /* 38px: hero / welcome */
+  --text-4xl:  3rem;       /* 48px: big statistics */
+
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semibold: 600;
+  --weight-bold:    700;
+
+  --leading-tight: 1.2;
+  --leading-snug:  1.35;
+  --leading-normal: 1.55;
+  --tracking-tight: -0.015em;
+  --tracking-caps:  0.08em;
+
+  /* ---- Spacing (4px base) ---------------------------------------------- */
+  --space-0: 0;
+  --space-1: 0.25rem;   /* 4  */
+  --space-2: 0.5rem;    /* 8  */
+  --space-3: 0.75rem;   /* 12 */
+  --space-4: 1rem;      /* 16 */
+  --space-5: 1.25rem;   /* 20 */
+  --space-6: 1.5rem;    /* 24 */
+  --space-8: 2rem;      /* 32 */
+  --space-10: 2.5rem;   /* 40 */
+  --space-12: 3rem;     /* 48 */
+  --space-16: 4rem;     /* 64 */
+
+  /* ---- Radius ---------------------------------------------------------- */
+  --radius-xs: 6px;     /* checkboxes, tiny chips */
+  --radius-sm: 8px;     /* badges, small buttons */
+  --radius-md: 12px;    /* buttons, inputs */
+  --radius-lg: 16px;    /* cards */
+  --radius-xl: 22px;    /* modals, hero panels */
+  --radius-pill: 999px; /* pills, avatars, toggles */
+
+  /* ---- Shadows: warm-tinted, soft, layered ----------------------------- */
+  --shadow-xs: 0 1px 2px rgba(68, 53, 46, 0.06);
+  --shadow-sm: 0 1px 2px rgba(68, 53, 46, 0.05), 0 2px 8px -2px rgba(68, 53, 46, 0.07);
+  --shadow-md: 0 2px 4px rgba(68, 53, 46, 0.04), 0 8px 20px -6px rgba(68, 53, 46, 0.12);
+  --shadow-lg: 0 4px 8px rgba(68, 53, 46, 0.04), 0 20px 44px -12px rgba(68, 53, 46, 0.20);
+  --shadow-focus: 0 0 0 3px var(--color-focus-ring);
+  --shadow-inset: inset 0 1px 2px rgba(68, 53, 46, 0.06);
+
+  /* ---- Motion ---------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+
+  /* ---- Layout ---------------------------------------------------------- */
+  --sidebar-width: 292px;
+  --topbar-height: 68px;
+  --content-max: 1320px;
+  --z-dropdown: 40;
+  --z-sticky: 50;
+  --z-overlay: 90;
+  --z-modal: 100;
+  --z-toast: 120;
+
+  color-scheme: light;
+}
+
+/* ---- Dark theme -------------------------------------------------------- */
+:root[data-theme="dark"] {
+  --color-bg:              #1C1714;
+  --color-surface:         #241E1A;
+  --color-surface-sunken:  #191411;
+  --color-surface-raised:  #2B2420;
+  --color-border:          #3A312B;
+  --color-border-strong:   #4A3F38;
+
+  --color-text:            #EDE4DB;
+  --color-text-strong:     #F8F1EA;
+  --color-text-muted:      #A89C92;
+  --color-text-subtle:     #998D83;
+  --color-text-on-primary: #1C1714;
+  --color-text-on-danger:  #1C1714;
+
+  --color-brand:           #D98B6C;
+  --color-brand-soft:      rgba(217, 139, 108, 0.12);
+  --color-primary:         #D98B6C;
+  --color-primary-hover:   #E39E82;
+  --color-primary-active:  #C97B5C;
+  --color-primary-soft:    rgba(217, 139, 108, 0.16);
+  --color-link:            #E3A386;
+
+  --color-success: #9DB898;  --color-success-soft: rgba(125, 154, 120, 0.16);
+  --color-warning: #E2B867;  --color-warning-soft: rgba(212, 162, 76, 0.16);
+  --color-danger:  #E08174;  --color-danger-soft:  rgba(194, 87, 76, 0.18);
+  --color-info:    #94B1C2;  --color-info-soft:    rgba(108, 138, 155, 0.18);
+
+  --color-focus-ring: rgba(217, 139, 108, 0.45);
+  --color-overlay:    rgba(10, 8, 6, 0.6);
+
+  /* Dark steps, validated separately against the dark surface. */
+  --chart-1: #DB7A52;
+  --chart-2: #6A9FDB;
+  --chart-3: #C2922A;
+  --chart-4: #4CAE84;
+  --chart-5: #9C5631;
+  --chart-6: #2BA7B3;
+  --chart-grid: #3A312B;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.25), 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.25), 0 20px 44px -12px rgba(0, 0, 0, 0.6);
+  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

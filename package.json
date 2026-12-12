@@ -1,0 +1,14 @@
+{
+  "name": "kinnest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A calm, private home organiser for families. Runs entirely in the browser.",
+  "type": "module",
+  "scripts": {
+    "start": "python tools/serve.py",
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
