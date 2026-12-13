@@ -75,4 +75,4 @@ Data saved by the original HomeHub prototype is migrated automatically the first
 
 ## Status
 
-Feature-complete, with automated tests for the core logic and end-to-end tests of the account flows against a real Supabase project and a development backend. Family accounts need a Supabase project to be connected before they appear (see [INSTALLATION.md](INSTALLATION.md#family-accounts-optional)). Not deployed to a public URL at the time of writing.
+Feature-complete, with automated tests for the core logic and end-to-end tests of the account flows against a real Supabase project and a development backend. Family accounts need a Supabase project to be connected before they appear (see [INSTALLATION.md](INSTALLATION.md#family-accounts-optional)). Live at **https://kashmalafarooq.github.io/Kinnest/** (GitHub Pages), with family accounts connected.

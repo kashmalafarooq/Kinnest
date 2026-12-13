@@ -5,6 +5,8 @@
 <p align="center"><strong>Where your family comes together.</strong><br>
 A calm, private home organiser for families: groceries, money, plans, chores, health and the papers that matter, in one place.</p>
 
+<p align="center"><a href="https://kashmalafarooq.github.io/Kinnest/"><strong>Open Kinnest →</strong></a></p>
+
 <p align="center">
   <img alt="Vanilla JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-B86F52">
   <img alt="No build step" src="https://img.shields.io/badge/build%20step-none-5E7A5B">
@@ -69,7 +71,7 @@ See **[FEATURES.md](FEATURES.md)** for the full list.
 You need **Python 3** (for the small local server) and a recent browser. Node.js 18+ is only needed to run the tests.
 
 ```bash
-git clone https://github.com/kashmalafarooq/kinnest.git
+git clone https://github.com/kashmalafarooq/Kinnest.git
 cd kinnest
 python tools/serve.py
 ```
