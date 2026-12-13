@@ -13,7 +13,7 @@ The rest of this guide documents how the project is developed, so the code stays
 ## Set up
 
 ```bash
-git clone https://github.com/kashmalafarooq/kinnest.git
+git clone https://github.com/kashmalafarooq/Kinnest.git
 cd kinnest
 python tools/serve.py     # http://localhost:5173
 npm test                  # Node 18+

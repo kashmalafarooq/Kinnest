@@ -151,6 +151,14 @@ Available once a Supabase project is connected ([how](INSTALLATION.md#family-acc
 - **Several families:** belong to up to five (for example your own household and your parents'), and switch from the profile menu.
 - **Your account:** change password, sign out (removes the family's copy from the device), leave a family, delete a family (owner) or delete your account.
 
+| Create an account | Invite your family |
+|---|---|
+| ![Sign-up form with name, email and password](docs/screenshots/sign-up.png) | ![Invite dialog with a link, a code and share buttons](docs/screenshots/invite.png) |
+| **Join from an invite link** | **"Which one is you?" after joining** |
+| ![Card offering to join The Rahman Family](docs/screenshots/join-invite.png) | ![Dialog asking the new person to pick their member profile or add themselves](docs/screenshots/who-are-you.png) |
+
+![Settings, Family & account, with people, roles and open invites](docs/screenshots/family-account.png)
+
 ## How the modules connect
 
 | From | To | What happens |

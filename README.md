@@ -44,6 +44,20 @@ It is a complete front-end application: 14 connected pages, a shared data layer,
 
 <p align="center"><img src="docs/screenshots/mobile-dashboard.png" alt="The dashboard on a phone, with summary cards two to a row" width="300"></p>
 
+### Family accounts
+
+| Create an account | Start or join a family |
+|---|---|
+| ![Sign-up form with name, email and password, plus a button to explore the demo family without an account](docs/screenshots/sign-up.png) | ![Welcome screen after signing up: start a new family space or join one with an invite code](docs/screenshots/family-setup.png) |
+| **Invite your family** | **Join from an invite link** |
+| ![Invite dialog with a member or admin choice, a link to copy and buttons to share by WhatsApp or email](docs/screenshots/invite.png) | ![An invited person, after signing up, sees a card offering to join The Rahman Family](docs/screenshots/join-invite.png) |
+
+![Settings, Family & account: the owner and a member with their roles, an open invite that can be revoked, and the sync status](docs/screenshots/family-account.png)
+
+<p align="center"><img src="docs/screenshots/mobile-sign-in.png" alt="The sign-in screen on a phone" width="300"></p>
+
+<sub>Account screenshots use made-up people (Sara and Omar Rahman) and <code>example.com</code> addresses.</sub>
+
 ## Features
 
 | Area | What you can do |
@@ -115,12 +129,28 @@ Read **[TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md)** for the data m
 
 ## Privacy and limitations
 
-- **Without an account**, data lives in this browser on this device only. Other devices don't see it. Use **Settings → Data & storage → Export** to save a backup file, and **Import** it elsewhere. Clearing the browser's site data deletes it.
-- **With a family account**, records and document files are stored in your Supabase project and only people in the family can read them. Each device keeps a copy so Kinnest opens instantly and works offline; signing out removes it. See the [privacy notice](privacy.html).
-- Document files are **not** included in backups.
-- Reminder alerts only work while a Kinnest tab is open.
-- Without accounts, the only outside request is for the two web fonts (DM Sans and Fraunces, from Google Fonts). With accounts, Kinnest also loads the Supabase client from the jsDelivr CDN and talks to your Supabase project.
-- Kinnest is an organiser, not medical or financial advice.
+Read the full **[privacy notice](https://kashmalafarooq.github.io/Kinnest/privacy.html)**. In short:
+
+**Privacy**
+
+- **No ads, no analytics, no tracking.** Kinnest doesn't sell or share anyone's data.
+- **Without an account** (including the demo family), data lives in this browser on this device only and is never sent anywhere. Clearing the browser's site data deletes it.
+- **With a family account**, records and document files are stored in the Kinnest Supabase project. Only signed-in people in that family can read or change them, and this is enforced by the database's row-level security, not just by the app. The key in [`js/config/backend.js`](js/config/backend.js) is Supabase's public "publishable" key, which is meant to be in the page; it gives no access on its own.
+- **Invite links are keys to your family.** Anyone with a link can join for 7 days (up to 20 people), so share them privately and revoke any you sent by mistake.
+- **Deleting** an item wipes its contents from the server straight away (only an empty marker is kept so other devices learn it's gone). Deleting a family removes all its records and files; deleting your account removes your login too.
+- **Outside services:** the app is served by GitHub Pages, fonts come from Google Fonts, and the Supabase client from jsDelivr. Like any website, these see your IP address when they deliver files.
+
+**Limitations**
+
+- **Without an account, one browser on one device.** Use **Settings → Data & storage → Export** and **Import** to move data, or create a family account.
+- **Email addresses aren't verified on the live site yet**, and password-reset emails only reach a few addresses. Supabase's built-in email sender is for testing; real families need a custom email (SMTP) service ([how](INSTALLATION.md#family-accounts-optional)).
+- **Everyone in a family can edit everything.** Roles control who manages access, not who can edit which records.
+- **Last save wins.** If two people edit the same item at the same moment, the later save replaces the earlier one.
+- **Free hosting:** the free Supabase plan pauses after a week without use and has no restorable backups, so export a backup now and then.
+- **Document files are not included in exported backups.**
+- **Reminder alerts only work while a Kinnest tab is open**; there are no push notifications.
+- **Sign-in is email and password only**; there is no Google or Apple sign-in.
+- Kinnest is an organiser, not medical, legal or financial advice.
 
 ## Documentation
 

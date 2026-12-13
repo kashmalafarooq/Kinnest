@@ -62,14 +62,25 @@
     <ul>
       <li>Only signed-in people who belong to your family can read or change its records and files. This is enforced by the database itself, not just by the app.</li>
       <li>Everyone in a family can see the name and email address of the other people with access to it.</li>
+      <li><strong>Invite links work like keys.</strong> Anyone who has one can join your family until it expires (after 7 days or 20 uses). Share them privately, and revoke any you sent by mistake in Settings → Family & account.</li>
       <li>Kinnest has no advertising, no analytics or tracking, and doesn't sell or share your data.</li>
     </ul>
 
     <h2>Where it is stored</h2>
     <p>Accounts, records and files are hosted by <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a>, which provides the database, sign-in and file storage. Supabase processes the data only to run the service. Data is sent over encrypted (HTTPS) connections. A copy of your family's records is also kept in your browser so Kinnest opens quickly and works offline; signing out removes it from that device.</p>
+    <p>The website itself is served by <strong>GitHub Pages</strong>, its fonts come from <strong>Google Fonts</strong> and the Supabase sign-in library comes from <strong>jsDelivr</strong>. Like any website, these services see your IP address and browser type when they deliver files, under their own privacy policies. They never receive your family's records.</p>
+
+    <h2>How long it is kept</h2>
+    <ul>
+      <li>Records and files stay until someone in your family deletes them, or the family is deleted.</li>
+      <li>When you delete an item, its contents are wiped from the server straight away. A small empty marker (the item's ID and when it was deleted) stays so your family's other devices learn it's gone.</li>
+      <li>Deleting a family removes all its records, files and invites. Deleting your account removes your login, name and email.</li>
+      <li>Kinnest runs on Supabase's free plan, which has no restorable backups. Export a backup now and then if your records matter to you.</li>
+    </ul>
 
     <h2>Emails</h2>
-    <p>The only emails Kinnest sends are the ones you ask for: confirming your address when you sign up, and password reset links.</p>
+    <p>The only emails Kinnest sends are the ones you ask for: confirming your address when you sign up, and password reset links. Kinnest never sends marketing email.</p>
+    <p>At the moment email addresses aren't verified when you sign up, and password-reset emails may not arrive, because the project uses Supabase's built-in test email sender. Use an address you own, and keep your password somewhere safe.</p>
 
     <h2>Your choices</h2>
     <ul>
@@ -82,7 +93,7 @@
     <p>Kinnest lets you record medicines, appointments and documents such as passports. Only add what your family is comfortable keeping online. Kinnest is an organiser, not a medical or official record.</p>
 
     <h2>Questions</h2>
-    <p>Kinnest is a student project, not a company. If you have a question or want something removed, open an issue on the project's <a href="https://github.com/kashmalafarooq/kinnest/issues" target="_blank" rel="noopener">GitHub page</a>.</p>
+    <p>Kinnest is a student project, not a company. If you have a question or want something removed, open an issue on the project's <a href="https://github.com/kashmalafarooq/Kinnest/issues" target="_blank" rel="noopener">GitHub page</a>.</p>
 
     <a class="back" href="index.html">← Back to Kinnest</a>
   </main>

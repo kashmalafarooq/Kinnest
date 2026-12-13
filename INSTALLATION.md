@@ -13,7 +13,7 @@ Kinnest is a static website: HTML, CSS and JavaScript files with no build step. 
 ## Run it locally
 
 ```bash
-git clone https://github.com/kashmalafarooq/kinnest.git
+git clone https://github.com/kashmalafarooq/Kinnest.git
 cd kinnest
 python tools/serve.py
 ```

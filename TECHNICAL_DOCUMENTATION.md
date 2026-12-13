@@ -339,9 +339,13 @@ A current version of Chrome, Edge, Firefox or Safari. Kinnest relies on ES modul
 
 - **Without accounts, single device and browser.** Use backup and restore to move data, or connect [family accounts](#family-accounts).
 - Accounts use email and password only; there is no social sign-in yet.
+- The live project has **Confirm email** turned off and uses Supabase's built-in email sender, which only delivers to the project's team and a few messages an hour. Until a custom SMTP service is added, email addresses aren't verified and password-reset emails don't reach most people.
+- Deleted records stay as soft-delete markers (`deleted = true`, `data = {}`) so offline devices learn about the deletion; there is no clean-up job for old markers yet.
+- Invite codes are 10 characters and checked by the database; anyone holding a valid code can join until it expires (7 days), is used 20 times or is revoked.
 - Everyone in a family can edit everything; roles control who manages access, not who can edit which records.
 - Sync conflicts are resolved per record (the latest save wins), not per field.
-- Free Supabase projects pause after a week without use and must be restored from the dashboard.
+- Free Supabase projects pause after a week without use and must be restored from the dashboard. The free plan has no restorable backups, so families should export a backup now and then.
+- Auth is rate-limited by Supabase (for example sign-ups and password-reset emails per hour), which a busy family on one network could hit.
 - Document files are not included in backups.
 - Reminder alerts only fire while a Kinnest tab is open; there is no push service.
 - No offline install: there is no service worker, and the web fonts come from Google Fonts (the app falls back to system fonts if they can't load).
