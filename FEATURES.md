@@ -2,7 +2,7 @@
 
 Everything below is implemented and working in the current version. Kinnest opens with a sample family so each feature can be tried straight away.
 
-**Contents:** [Everywhere](#everywhere) · [Dashboard](#dashboard) · [Groceries](#groceries) · [Expenses](#expenses) · [Household inventory](#household-inventory) · [Family calendar](#family-calendar) · [Chores & tasks](#chores--tasks) · [Reminders](#reminders) · [Important dates](#important-dates) · [Medicine & appointments](#medicine--appointments) · [Documents](#documents) · [Emergency contacts](#emergency-contacts) · [Family members](#family-members) · [Family updates](#family-updates) · [Settings](#settings) · [How the modules connect](#how-the-modules-connect) · [Accessibility](#accessibility)
+**Contents:** [Everywhere](#everywhere) · [Dashboard](#dashboard) · [Groceries](#groceries) · [Expenses](#expenses) · [Household inventory](#household-inventory) · [Family calendar](#family-calendar) · [Chores & tasks](#chores--tasks) · [Reminders](#reminders) · [Important dates](#important-dates) · [Medicine & appointments](#medicine--appointments) · [Documents](#documents) · [Emergency contacts](#emergency-contacts) · [Family members](#family-members) · [Family updates](#family-updates) · [Settings](#settings) · [Family accounts](#family-accounts) · [How the modules connect](#how-the-modules-connect) · [Accessibility](#accessibility)
 
 ---
 
@@ -132,7 +132,24 @@ A visible note reminds users that Kinnest is an organiser, not medical advice.
 - **Profile & family:** your name, which family member you are, family name.
 - **Preferences:** currency (9 options), date format (5), 12- or 24-hour clock, week starting Monday or Sunday, monthly budget, appearance.
 - **Notifications:** browser alerts on/off with a test, and which types appear in the notification centre; restore dismissed notifications.
-- **Data & storage:** how much space Kinnest uses; **export** a JSON backup and **import** one (validated first, with a summary before replacing); **clear data** to start your own family; **load demo** to bring the sample family back.
+- **Data & storage:** how much space Kinnest uses; **export** a JSON backup and **import** one (validated first, with a summary before replacing); **clear data** to start your own family; **load demo** to bring the sample family back. Signed in, import and clear are for admins and apply to the whole family.
+- **Family & account** (when accounts are on): see below.
+
+## Family accounts
+
+Available once a Supabase project is connected ([how](INSTALLATION.md#family-accounts-optional)). Without one, Kinnest works as before, saving to the browser.
+
+- **Sign up and sign in** with email and password, with show-password, clear error messages and email confirmation. **Forgot password** sends a reset link; the link opens a "choose a new password" screen.
+- **Explore the demo family** without an account; a **Sign up** button and the dashboard banner lead to a real account when you're ready.
+- **Start a family space** (you become its owner) and optionally **bring along what you'd saved in this browser**. You're added as the family's first member.
+- **Invite people** with a link or a code: copy it, or share it through the device's share sheet, WhatsApp or email. Invites can be for a member or an admin, last 7 days, work for up to 20 people and can be revoked.
+- **Join a family** from an invite link (it survives signing up) or by typing the code. After joining, Kinnest asks **"Which one is you?"** to link your login to a member profile, or adds you.
+- **Live sync:** everyone's changes appear on every device within a second or two, including shared settings such as the family name, currency and budget. Theme, date format and notification choices stay personal.
+- **Works offline:** changes are kept on the device, shown as *Offline* in the top bar, and sent when you reconnect, even after closing the tab.
+- **Roles:** the owner and admins invite people, change roles and remove people; everyone can see and edit the family's records. A person who is removed is told straight away and their copy is wiped from the device.
+- **Document files** are stored in the family's private cloud folder, so a file uploaded on one phone opens on another.
+- **Several families:** belong to up to five (for example your own household and your parents'), and switch from the profile menu.
+- **Your account:** change password, sign out (removes the family's copy from the device), leave a family, delete a family (owner) or delete your account.
 
 ## How the modules connect
 

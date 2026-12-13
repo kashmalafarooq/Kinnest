@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy notice · Kinnest</title>
+  <meta name="description" content="How Kinnest handles your family's data.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script>
+    try {
+      var ui = JSON.parse(localStorage.getItem("kinnest.ui") || "null");
+      var pref = ui && ui.theme;
+      if (pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.setAttribute("data-theme", "dark");
+    } catch (e) {}
+  </script>
+  <style>
+    body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); line-height: var(--leading-normal); }
+    .doc { max-width: 720px; margin: 0 auto; padding: var(--space-10) var(--space-5) var(--space-12); }
+    .doc__logo { height: 34px; margin-bottom: var(--space-8); }
+    .logo-on-dark { display: none; }
+    :root[data-theme="dark"] .logo-on-light { display: none; }
+    :root[data-theme="dark"] .logo-on-dark { display: inline; }
+    h1 { font-family: var(--font-display); font-size: var(--text-3xl); line-height: var(--leading-tight); color: var(--color-text-strong); margin: 0 0 var(--space-2); }
+    h2 { font-family: var(--font-display); font-size: var(--text-lg); color: var(--color-text-strong); margin: var(--space-8) 0 var(--space-2); }
+    p, li { font-size: var(--text-base); }
+    ul { padding-left: var(--space-5); }
+    li { margin-bottom: var(--space-2); }
+    a { color: var(--color-link); }
+    .meta { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .back { display: inline-block; margin-top: var(--space-10); font-weight: var(--weight-semibold); }
+  </style>
+</head>
+<body>
+  <main class="doc">
+    <a href="index.html"><img class="doc__logo logo-on-light" src="assets/brand/kinnest-logo.svg" alt="Kinnest"><img class="doc__logo logo-on-dark" src="assets/brand/kinnest-logo-dark.svg" alt="Kinnest"></a>
+    <h1>Privacy notice</h1>
+    <p class="meta">Last updated 13 December 2026</p>
+
+    <p>Kinnest is a family organiser built as a personal and university project by Kashmala Farooq. This page explains, in plain words, what happens to the information you put into it.</p>
+
+    <h2>Two ways to use Kinnest</h2>
+    <ul>
+      <li><strong>Without an account</strong> (including the demo family): everything you add is saved in your own browser on your own device. Nothing is sent to a server. Clearing your browser's data for this site deletes it.</li>
+      <li><strong>With a family account</strong>: your family's records and document files are stored online so everyone in your family can see them on their own devices.</li>
+    </ul>
+
+    <h2>What is stored with an account</h2>
+    <ul>
+      <li><strong>Your account</strong>: your name, email address and password. Passwords are stored as secure hashes by the sign-in service and can't be read by anyone, including us.</li>
+      <li><strong>Your family's records</strong>: everything you add in Kinnest, such as members, groceries, expenses, events, chores, reminders, documents, medicines, appointments, contacts and posts.</li>
+      <li><strong>Document files</strong> you upload, kept in a private storage area for your family.</li>
+      <li><strong>Family membership</strong>: which families you belong to, your role (owner, admin or member), and invite codes created for your family.</li>
+    </ul>
+
+    <h2>Who can see it</h2>
+    <ul>
+      <li>Only signed-in people who belong to your family can read or change its records and files. This is enforced by the database itself, not just by the app.</li>
+      <li>Everyone in a family can see the name and email address of the other people with access to it.</li>
+      <li>Kinnest has no advertising, no analytics or tracking, and doesn't sell or share your data.</li>
+    </ul>
+
+    <h2>Where it is stored</h2>
+    <p>Accounts, records and files are hosted by <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a>, which provides the database, sign-in and file storage. Supabase processes the data only to run the service. Data is sent over encrypted (HTTPS) connections. A copy of your family's records is also kept in your browser so Kinnest opens quickly and works offline; signing out removes it from that device.</p>
+
+    <h2>Emails</h2>
+    <p>The only emails Kinnest sends are the ones you ask for: confirming your address when you sign up, and password reset links.</p>
+
+    <h2>Your choices</h2>
+    <ul>
+      <li><strong>Export</strong> your family's records at any time from Settings → Data & storage.</li>
+      <li><strong>Leave a family</strong>, or, as its owner, <strong>delete the family</strong> and everything in it, from Settings → Family & account.</li>
+      <li><strong>Delete your account</strong> from Settings → Family & account. Families you own pass to another member, or are deleted if you were the only member.</li>
+    </ul>
+
+    <h2>Health and identity information</h2>
+    <p>Kinnest lets you record medicines, appointments and documents such as passports. Only add what your family is comfortable keeping online. Kinnest is an organiser, not a medical or official record.</p>
+
+    <h2>Questions</h2>
+    <p>Kinnest is a student project, not a company. If you have a question or want something removed, open an issue on the project's <a href="https://github.com/kashmalafarooq/kinnest/issues" target="_blank" rel="noopener">GitHub page</a>.</p>
+
+    <a class="back" href="index.html">← Back to Kinnest</a>
+  </main>
+</body>
+</html>

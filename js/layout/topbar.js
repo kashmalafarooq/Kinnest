@@ -4,7 +4,8 @@
  *   - global search across all modules (Ctrl/⌘+K or "/")
  *   - today's date
  *   - notification centre
- *   - profile menu (profile, family, theme, backup)
+ *   - sync status (signed in) or "Sign in" (exploring the demo)
+ *   - profile menu (profile, family, theme, backup, account)
  */
 
 import { html, raw, render, cx, debounce, initials } from "../core/utils.js";
@@ -17,6 +18,9 @@ import { formatLongDate, formatDateShort } from "../core/format.js";
 import { createPopover, closeAllPopovers } from "../ui/dropdown.js";
 import { memberById } from "../core/selectors.js";
 import { toggleSidebar } from "./sidebar.js";
+import { session, isCloud, accountsAvailable, ROLE_LABELS } from "../core/backend.js";
+import { confirmSignOut, openSwitchFamily, openInviteDialog } from "../account/family-ui.js";
+import { leaveDemo } from "../account/account.js";
 import { exportBackup } from "../core/backup.js";
 
 let el = null;
@@ -57,6 +61,9 @@ function template() {
         ${ic("calendar", "icon--sm")}<span class="topbar__date-long">${formatLongDate()}</span><span class="topbar__date-short">${formatDateShort(new Date())}</span>
       </span>
 
+      ${isCloud() ? html`<span class="sync-pill" data-sync role="status" aria-live="polite"></span>` : ""}
+      ${!isCloud() && accountsAvailable() ? html`<button type="button" class="btn btn--primary btn--sm topbar__signin" data-account="signup">Sign up</button>` : ""}
+
       <button type="button" class="btn btn--ghost btn--icon topbar__search-toggle" data-search-open aria-label="Open search">${ic("search")}</button>
 
       <div class="topbar__item">
@@ -71,18 +78,22 @@ function template() {
           <span class="avatar avatar--${me?.color || "terracotta"}">${me?.avatar ? html`<img src="${me.avatar}" alt="">` : initials(s.profile.name)}</span>
           <span class="profile-trigger__text">
             <span class="profile-trigger__name">${s.profile.name.split(" ")[0] || "You"}</span>
-            <span class="profile-trigger__role">${me?.relation || "Family admin"}</span>
+            <span class="profile-trigger__role">${me?.relation || (isCloud() ? ROLE_LABELS[session.family.role] : accountsAvailable() ? "Demo" : "Family admin")}</span>
           </span>
           ${ic("chevron-down", "icon--sm profile-trigger__chevron")}
         </button>
         <div class="popover menu profile-menu" id="profile-menu" role="menu" aria-label="Profile" hidden>
           <div class="menu__header">
             <strong>${s.profile.name}</strong>
-            <span>${s.familyName}</span>
+            ${isCloud() ? html`<span>${session.user.email}</span>` : ""}
+            <span>${s.familyName}${isCloud() ? ` · ${ROLE_LABELS[session.family.role]}` : ""}</span>
           </div>
           <a role="menuitem" class="menu__item" href="${href("settings", { tab: "profile" })}">${ic("user")}My profile</a>
           <a role="menuitem" class="menu__item" href="${href("members")}">${ic("members")}Family members</a>
           <a role="menuitem" class="menu__item" href="${href("settings")}">${ic("settings")}Settings</a>
+          ${isCloud() ? html`
+            ${["owner", "admin"].includes(session.family.role) ? html`<button type="button" role="menuitem" class="menu__item" data-account="invite">${ic("mail")}Invite family</button>` : ""}
+            <button type="button" role="menuitem" class="menu__item" data-account="switch">${ic("repeat")}Switch family</button>` : ""}
           <div class="menu__divider" role="separator"></div>
           <p class="menu__label">Appearance</p>
           <div class="menu__themes" role="group" aria-label="Theme">
@@ -93,6 +104,11 @@ function template() {
           </div>
           <div class="menu__divider" role="separator"></div>
           <button type="button" role="menuitem" class="menu__item" data-export>${ic("download")}Export backup</button>
+          ${isCloud() ? html`<button type="button" role="menuitem" class="menu__item" data-account="signout">${ic("logout")}Sign out</button>`
+            : accountsAvailable() ? html`
+              <div class="menu__divider" role="separator"></div>
+              <button type="button" role="menuitem" class="menu__item" data-account="signup">${ic("user")}Create an account</button>
+              <button type="button" role="menuitem" class="menu__item" data-account="signin">${ic("arrow-right")}Sign in</button>` : ""}
         </div>
       </div>
     </div>`;
@@ -311,11 +327,45 @@ function bind() {
       exportBackup();
       return;
     }
+    const account = e.target.closest("[data-account]");
+    if (account) {
+      profilePopover.close({ restoreFocus: false });
+      runAccountAction(account.dataset.account);
+      return;
+    }
     if (e.target.closest("a")) profilePopover.close({ restoreFocus: false });
   });
 
+  el.querySelector(".topbar__signin")?.addEventListener("click", () => runAccountAction("signup"));
+
   bindSearch();
   renderNotifications();
+  refreshSyncStatus();
+}
+
+function runAccountAction(action) {
+  if (action === "signout") confirmSignOut();
+  else if (action === "switch") openSwitchFamily();
+  else if (action === "invite") openInviteDialog();
+  else if (action === "signup" || action === "signin") leaveDemo(action);
+}
+
+const SYNC_LABELS = {
+  idle: ["clock", "Connecting…", ""],
+  syncing: ["repeat", "Saving…", "Sending your changes to the family"],
+  synced: ["check", "Synced", "Everyone in the family sees the same thing"],
+  offline: ["alert", "Offline", "Changes are saved on this device and sent when you reconnect"],
+  error: ["alert", "Not synced", "Some changes haven't reached the cloud yet. Kinnest keeps trying."],
+};
+
+/** Update the sync indicator in place (it changes often, so no full re-render). */
+export function refreshSyncStatus() {
+  const pill = el?.querySelector("[data-sync]");
+  if (!pill) return;
+  const [iconName, label, title] = SYNC_LABELS[session.sync] ?? SYNC_LABELS.idle;
+  pill.className = cx("sync-pill", `sync-pill--${session.sync}`);
+  pill.title = title;
+  render(pill, html`${ic(iconName, "icon--sm")}<span class="sync-pill__label">${label}</span>`);
 }
 
 export function mountTopbar(container) {

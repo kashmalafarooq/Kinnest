@@ -2,6 +2,7 @@
  * Kinnest: application entry point.
  *
  * Boot order:
+ *   0. accounts: if they're turned on, sign in and pick a family first
  *   1. load data (store) → apply theme & formatting preferences
  *   2. mount the shell (sidebar + top bar)
  *   3. start the router, which renders the current page into #outlet
@@ -15,12 +16,16 @@ import { applyTheme } from "./core/theme.js";
 import { startRouter, onRouteChange } from "./core/router.js";
 import { mountSidebar, refreshSidebar, setActive, closeDrawer } from "./layout/sidebar.js";
 import { startReminderScheduler } from "./core/reminder-scheduler.js";
-import { mountTopbar, refreshTopbar, refreshNotifications, refreshDate, focusSearch, closeAllPopovers, syncThemeChoice } from "./layout/topbar.js";
+import { mountTopbar, refreshTopbar, refreshNotifications, refreshDate, focusSearch, closeAllPopovers, syncThemeChoice, refreshSyncStatus } from "./layout/topbar.js";
 
 /** Settings that change only UI state: they never require re-rendering the shell. */
 const LIGHT_SETTINGS = ["readNotifications", "dismissedNotifications", "sidebarCollapsed", "theme", "calendarLayers"];
 import { closeAllModals } from "./ui/modal.js";
 import { toast } from "./ui/toast.js";
+import * as sync from "./core/sync.js";
+import { session, setSession, onSessionChange } from "./core/backend.js";
+import { resolveStart, applyProfileFromSession, loadMembers, linkMyProfile } from "./account/account.js";
+import { promptWhoAmI, showAccessLost, openInviteDialog } from "./account/family-ui.js";
 
 function applyPreferences(settings) {
   applyTheme(settings.theme);
@@ -62,8 +67,45 @@ function keepTimeFresh() {
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && check());
 }
 
-function boot() {
-  const { source, storageAvailable } = store.init();
+/** Signed in: fetch the family from the cloud and keep it live. */
+async function startCloud(plan) {
+  loadMembers().catch(() => {});
+  try {
+    await sync.start({
+      backend: session.backend,
+      familyId: session.family.id,
+      onMembersChange: () => loadMembers().catch(() => {}),
+      onAccessLost: showAccessLost,
+    });
+  } catch (err) {
+    toast.warning(store.all("members").length
+      ? "Showing the copy saved on this device. Changes will be sent when Kinnest can reach the cloud again."
+      : `${err.message} Kinnest will keep trying.`, { title: "Can't reach the cloud", duration: 10000 });
+    return;
+  }
+  applyProfileFromSession();
+
+  if (plan.created) {
+    // A new family starts with its creator as the first member.
+    const me = store.add("members", { name: session.user.name || session.user.email.split("@")[0], relation: "" }, { activity: `${session.user.name || "You"} started ${session.family.name} on Kinnest`, icon: "sparkle" });
+    linkMyProfile(me.id).catch(() => {});
+    toast.success("Add your family's profiles, then invite them so everyone shares the same calendar and lists.", {
+      title: `${session.family.name} is ready`,
+      duration: 12000,
+      action: { label: "Invite family", onClick: () => openInviteDialog() },
+    });
+  } else if (plan.joined) {
+    toast.success(`You've joined ${session.family.name}.`, { title: "Welcome" });
+    setTimeout(() => promptWhoAmI(), 400);
+  } else if (plan.notice) {
+    toast.success(plan.notice);
+  }
+}
+
+function boot(plan) {
+  const { source, storageAvailable } = store.init(plan.mode === "cloud" ? { key: plan.key } : {});
+  if (plan.mode !== "cloud") setSession({ mode: plan.mode });
+  else applyProfileFromSession();
   applyPreferences(store.getSettings());
 
   mountSidebar(document.getElementById("sidebar"), document.getElementById("sidebar-scrim"));
@@ -110,8 +152,26 @@ function boot() {
   });
   startReminderScheduler();
 
+  if (plan.mode === "cloud") {
+    startCloud(plan);
+    // The session can end elsewhere (signed out on another tab, expired): go back to sign-in.
+    session.backend.auth.onChange((event) => {
+      if (event === "SIGNED_OUT") { sync.stop(); location.reload(); }
+    });
+    // Sync status changes often: update it in place. Redraw the bar only when who/which family changes.
+    let shown = "";
+    onSessionChange(() => {
+      refreshSyncStatus();
+      const now = JSON.stringify([session.user?.name, session.family?.name, session.family?.role]);
+      if (shown && now !== shown) refreshTopbar();
+      shown = now;
+    });
+  }
+
   if (!storageAvailable) {
     toast.warning("Storage is disabled in this browser, so changes will be lost when you close the tab.", { title: "Private mode?", duration: 10000 });
+  } else if (plan.mode === "cloud") {
+    // Messages below are about this browser's own data.
   } else if (source === "migrated") {
     toast.success("Your HomeHub data has been moved to Kinnest.", { title: "Welcome to Kinnest" });
   } else if (source === "recovered") {
@@ -123,11 +183,14 @@ function boot() {
   }
 }
 
-try {
-  boot();
-} catch (err) {
+async function main() {
+  const plan = await resolveStart();
+  boot(plan);
+}
+
+main().catch((err) => {
   console.error("[kinnest] failed to start", err);
   document.getElementById("outlet").innerHTML =
     '<div class="page-error card" role="alert"><h2>Kinnest could not start</h2><p class="text-muted">Please reload the page. If the problem continues, clear this site\'s data in your browser settings.</p></div>';
   document.body.classList.remove("is-booting");
-}
+});

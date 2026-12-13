@@ -4,6 +4,8 @@
  */
 
 import { html, render as paint, cx, sortBy, sum } from "../core/utils.js";
+import { accountsAvailable } from "../core/backend.js";
+import { leaveDemo } from "../account/account.js";
 import {
   money, moneyCompact, greeting, formatLongDate, todayISO, relativeDay, formatTime, formatDateShort,
   monthName, currentMonthKey, formatMonthKey, toTimestamp, daysUntil, timeAgo,
@@ -223,10 +225,14 @@ export function render({ el }) {
   }
 
   function drawDemo(state) {
+    const accounts = accountsAvailable();
     paint($("demo"), state.meta.demo ? html`<div class="notice notice--brand" role="note">${ic("sparkle")}<div class="notice__body">
-      <p><strong>You're exploring the demo family.</strong> Everything works, so try it out. When you're ready, clear the sample data in Settings and add your own family.</p>
-      <div class="notice__actions"><a class="btn btn--secondary btn--sm" href="${href("settings", { tab: "data" })}">Start with my family</a></div>
+      <p><strong>You're exploring the demo family.</strong> Everything works, so try it out. ${accounts ? "When you're ready, create a free account to start your own family and invite them." : "When you're ready, clear the sample data in Settings and add your own family."}</p>
+      <div class="notice__actions">${accounts
+        ? html`<button type="button" class="btn btn--secondary btn--sm" data-demo-signup>Start with my family</button>`
+        : html`<a class="btn btn--secondary btn--sm" href="${href("settings", { tab: "data" })}">Start with my family</a>`}</div>
     </div></div>` : "");
+    $("demo").querySelector("[data-demo-signup]")?.addEventListener("click", () => leaveDemo("signup"));
   }
 
   function draw() {

@@ -21,6 +21,8 @@ import { todayISO, toISODate, isISODate, isTime, CURRENCIES, DATE_FORMATS } from
 import { createDemoData } from "./seed.js";
 
 export const STORAGE_KEY = "kinnest.data.v1";
+/** Small copy of display preferences read before first paint (index.html), whichever data key is active. */
+export const UI_KEY = "kinnest.ui";
 const LEGACY_KEY = "homehub_data";
 const CORRUPT_PREFIX = `${STORAGE_KEY}.corrupt.`;
 export const SCHEMA_VERSION = 1;
@@ -75,6 +77,13 @@ const ENUM_FIELDS = {
 };
 const NON_NEGATIVE = ["quantity", "price", "amount", "stock", "refillAt", "minQuantity", "fileSize", "restocked"];
 
+/**
+ * Settings shared by the whole family when accounts are on (synced to the
+ * cloud). Everything else (theme, date format, notification choices, which
+ * member you are…) is personal to each person and device.
+ */
+export const FAMILY_SETTING_KEYS = ["familyName", "currency", "monthlyBudget", "groceryCategories", "expenseCategories", "documentCategories", "inventoryCategories"];
+
 export const DEFAULT_SETTINGS = {
   profile: { name: "Sara Rahman", email: "", memberId: "" },
   familyName: "The Rahman Family",
@@ -108,6 +117,8 @@ export const DEFAULT_SETTINGS = {
 /* ------------------------------------------------------------ Internals --- */
 
 let state = null;
+let storageKey = STORAGE_KEY;
+let lastUI = null; // last display preferences written to UI_KEY
 let storageAvailable = true;
 let batchDepth = 0;
 let pendingEvents = [];
@@ -253,7 +264,12 @@ function persist() {
   if (!storageAvailable) return;
   state.meta.updatedAt = Date.now();
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    const ui = JSON.stringify({ theme: state.settings.theme, sidebarCollapsed: state.settings.sidebarCollapsed });
+    if (ui !== lastUI) {
+      localStorage.setItem(UI_KEY, ui);
+      lastUI = ui;
+    }
   } catch (error) {
     const quota = error?.name === "QuotaExceededError" || error?.code === 22;
     emit({
@@ -297,11 +313,18 @@ function logActivity(message, collection, icon) {
 /* ------------------------------------------------------------ Public API --- */
 
 /**
- * Load state: saved Kinnest data → migrated HomeHub data → demo data.
- * Returns info about where the data came from.
+ * Load state. Returns info about where the data came from.
+ *
+ * Without accounts (the default key): saved Kinnest data → migrated HomeHub
+ * data → demo data. With accounts, each person's copy of each family is
+ * cached under its own key so it opens instantly and works offline; a new
+ * cache starts empty and is filled from the cloud by sync.js.
  */
-export function init() {
-  const saved = readStorage(STORAGE_KEY);
+let storageListener = null;
+export function init({ key = STORAGE_KEY } = {}) {
+  storageKey = key;
+  const isLocal = key === STORAGE_KEY;
+  const saved = readStorage(key);
   let source = "saved";
 
   if (saved) {
@@ -314,11 +337,11 @@ export function init() {
         recoveryKeys().forEach((k) => localStorage.removeItem(k));
         localStorage.setItem(`${CORRUPT_PREFIX}${Date.now()}`, saved);
       } catch { /* ignore */ }
-      state = sanitizeState(createDemoData());
-      state.meta.demo = true;
+      state = isLocal ? sanitizeState(createDemoData()) : emptyState();
+      state.meta.demo = isLocal;
       source = "recovered";
     }
-  } else {
+  } else if (isLocal) {
     const legacy = readStorage(LEGACY_KEY);
     let migrated = null;
     if (legacy) {
@@ -333,18 +356,107 @@ export function init() {
       source = "demo";
     }
     persist();
+  } else {
+    state = emptyState();
+    state.settings.familyName = "";
+    state.settings.profile = { name: "", email: "", memberId: "" };
+    source = "empty";
+    persist();
   }
 
   // Keep tabs in sync: another tab saved → reload and re-render.
-  window.addEventListener("storage", (e) => {
-    if (e.key !== STORAGE_KEY || !e.newValue) return;
+  if (storageListener) window.removeEventListener("storage", storageListener);
+  storageListener = (e) => {
+    if (e.key !== storageKey || !e.newValue) return;
     try {
       state = sanitizeState(JSON.parse(e.newValue));
       emit({ type: "sync" });
     } catch { /* ignore malformed external writes */ }
-  });
+  };
+  window.addEventListener("storage", storageListener);
 
   return { source, storageAvailable };
+}
+
+/** The key the current data is saved under. */
+export const activeStorageKey = () => storageKey;
+
+/** Read another saved copy without loading it (e.g. "bring this device's data into the new family"). */
+export function peekSaved(key = STORAGE_KEY) {
+  const raw = readStorage(key);
+  if (!raw) return null;
+  try { return sanitizeState(JSON.parse(raw)); } catch { return null; }
+}
+
+/* ---------------------------------------------------- Cloud (sync.js) --- */
+
+/** Normalise a record exactly as the store would, without saving it. */
+export function normalized(collection, data) {
+  assertCollection(collection);
+  return normalizeRecord(collection, data);
+}
+
+const newestFirst = (collection) => (a, b) =>
+  collection === "activity" ? b.at - a.at : b.createdAt - a.createdAt;
+
+/**
+ * Replace every record with the family's data from the cloud. Personal
+ * preferences are kept; shared family settings come from the cloud.
+ */
+export function hydrate({ records = {}, familySettings = {} } = {}) {
+  const next = emptyState();
+  next.meta = { ...state.meta, demo: false, hydratedAt: Date.now() };
+  next.settings = normalizeSettings({ ...state.settings, ...pickFamilySettings(familySettings) });
+  for (const c of COLLECTIONS) {
+    const seen = new Set();
+    next[c] = (records[c] ?? [])
+      .map((r) => normalizeRecord(c, r))
+      .filter((r) => r && !seen.has(r.id) && seen.add(r.id))
+      .sort(newestFirst(c));
+  }
+  next.activity = next.activity.slice(0, ACTIVITY_LIMIT);
+  state = next;
+  persist();
+  emit({ type: "replace", remote: true });
+}
+
+/** Apply one change made by another family member. `data` null = deleted. */
+export function applyRemote(collection, id, data) {
+  assertCollection(collection);
+  const list = state[collection];
+  const index = list.findIndex((r) => r.id === id);
+  if (data == null) {
+    if (index === -1) return;
+    list.splice(index, 1);
+  } else {
+    const record = normalizeRecord(collection, { ...data, id });
+    if (!record) return;
+    if (index === -1) {
+      list.push(record);
+      list.sort(newestFirst(collection));
+      if (collection === "activity" && list.length > ACTIVITY_LIMIT) list.length = ACTIVITY_LIMIT;
+    } else {
+      list[index] = record;
+    }
+  }
+  persist();
+  emit({ type: "sync", collection, remote: true });
+}
+
+/** Apply shared family settings changed by another member. */
+export function applyRemoteSettings(familySettings) {
+  const patch = pickFamilySettings(familySettings);
+  if (!Object.keys(patch).length) return;
+  state.settings = normalizeSettings({ ...state.settings, ...patch });
+  persist();
+  emit({ type: "settings", patch, remote: true });
+}
+
+export function pickFamilySettings(settings) {
+  const out = {};
+  if (!isPlainObject(settings)) return out;
+  for (const k of FAMILY_SETTING_KEYS) if (k in settings) out[k] = settings[k];
+  return out;
 }
 
 export const isStorageAvailable = () => storageAvailable;
@@ -550,6 +662,6 @@ export function loadDemoData() {
 
 /** Approximate bytes used by Kinnest in localStorage. */
 export function storageUsage() {
-  const text = readStorage(STORAGE_KEY) ?? "";
+  const text = readStorage(storageKey) ?? "";
   return new Blob([text]).size;
 }

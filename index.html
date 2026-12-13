@@ -22,16 +22,18 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/ui.css">
   <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/account.css">
 
   <script>
     // Apply the saved theme before first paint to avoid a light/dark flash.
     (function () {
       try {
-        var saved = JSON.parse(localStorage.getItem("kinnest.data.v1") || "null");
-        var pref = saved && saved.settings && saved.settings.theme;
+        var ui = JSON.parse(localStorage.getItem("kinnest.ui") || "null");
+        if (!ui) { var saved = JSON.parse(localStorage.getItem("kinnest.data.v1") || "null"); ui = saved && saved.settings; }
+        var pref = ui && ui.theme;
         var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
         if (dark) document.documentElement.setAttribute("data-theme", "dark");
-        if (saved && saved.settings && saved.settings.sidebarCollapsed) document.documentElement.classList.add("pre-collapsed");
+        if (ui && ui.sidebarCollapsed) document.documentElement.classList.add("pre-collapsed");
       } catch (e) { /* storage unavailable: defaults apply */ }
     })();
   </script>
@@ -61,6 +63,9 @@
       </main>
     </div>
   </div>
+
+  <!-- Sign-in and family set-up screens (only when family accounts are turned on) -->
+  <div id="auth-root" class="auth-root" hidden></div>
 
   <div id="modal-root"></div>
   <div id="toast-region" class="toast-region" aria-live="polite"></div>

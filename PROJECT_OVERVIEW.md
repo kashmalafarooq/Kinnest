@@ -21,7 +21,7 @@ The name combines *kin* (family) and *nest* (home): where your family comes toge
 - **The household organiser** who currently keeps everything in their head and wants to share the load.
 - **Families with children** who need to divide chores fairly and keep school dates in view.
 - **Families caring for an older relative** who need to track medicines, refills and appointments.
-- **Anyone who wants privacy**: there's no account to create and no data leaves the device.
+- **Anyone who wants privacy**: Kinnest works fully without an account, with nothing leaving the device. Families who want to share can create an account whose data only their members can read.
 
 ## Goals
 
@@ -40,21 +40,20 @@ The name combines *kin* (family) and *nest* (home): where your family comes toge
 | **Show what needs attention** | The dashboard leads with today and with problems (overdue, running low, over budget), not with vanity numbers. |
 | **Never lose work** | Validation explains what to fix, deletes can be undone, and corrupted or imported data is repaired rather than rejected outright. |
 | **Accessible by default** | WCAG AA contrast in both themes, keyboard access everywhere, labelled controls, large touch targets, reduced motion respected. |
-| **Honest** | Kinnest says plainly that data stays on this device, that there's no sync, and that it is not medical or financial advice. |
+| **Honest** | Kinnest says plainly where data is kept (this device, or the family's cloud space), shows whether changes have synced, and says it is not medical or financial advice. |
 
 ## Scope
 
-**In scope:** a complete single-user, single-device web application with demo data, local persistence, backup and restore, and responsive light and dark themes.
+**In scope:** a complete web application with demo data, local persistence, backup and restore, responsive light and dark themes, and optional family accounts: sign-up, invites, roles and live sync between family members' devices, secured by database rules.
 
 **Deliberately out of scope (for now):**
 
-- Accounts, cloud sync and sharing between family members' devices. These need a back end, authentication and real security work, and claiming them without that would be misleading.
 - Push notifications when the app is closed (they need a service worker and a server).
 - Bank integrations or payments.
 
 ## Technical approach
 
-Kinnest is written in vanilla JavaScript with ES modules, with no framework and no build step. That keeps it small, fast to load and easy to read, and it demonstrates the fundamentals frameworks usually hide: routing, state management, rendering, accessibility and data integrity. See [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md).
+Kinnest is written in vanilla JavaScript with ES modules, with no framework and no build step. Family accounts use Supabase (Postgres with row-level security, Auth, Storage and Realtime) behind a small sync layer, so the pages work the same with or without an account. That keeps it small, fast to load and easy to read, and it demonstrates the fundamentals frameworks usually hide: routing, state management, rendering, accessibility and data integrity. See [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md).
 
 ## How it was built
 
@@ -70,9 +69,10 @@ The project grew from a simple prototype called *HomeHub* and was rebuilt in pha
 | F | UI refinement, accessibility and responsive polish |
 | G | Functional testing, automated tests and bug fixes |
 | H | Documentation and repository preparation |
+| I | Family accounts: sign-up and sign-in, families, invites and roles, live sync, offline changes, cloud document storage |
 
 Data saved by the original HomeHub prototype is migrated automatically the first time Kinnest opens in the same browser.
 
 ## Status
 
-Feature-complete as a front-end application, with automated tests for the core logic. Not deployed to a public URL at the time of writing.
+Feature-complete, with automated tests for the core logic and end-to-end tests of the account flows against a real Supabase project and a development backend. Family accounts need a Supabase project to be connected before they appear (see [INSTALLATION.md](INSTALLATION.md#family-accounts-optional)). Not deployed to a public URL at the time of writing.

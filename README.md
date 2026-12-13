@@ -7,7 +7,7 @@ A calm, private home organiser for families: groceries, money, plans, chores, he
 
 <p align="center">
   <img alt="Vanilla JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-B86F52">
-  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-5E7A5B">
+  <img alt="No build step" src="https://img.shields.io/badge/build%20step-none-5E7A5B">
   <img alt="Tests" src="https://img.shields.io/badge/tests-60%20passing-5E7A5B">
   <img alt="License: all rights reserved" src="https://img.shields.io/badge/license-all%20rights%20reserved-6C8A9B">
 </p>
@@ -18,16 +18,17 @@ A calm, private home organiser for families: groceries, money, plans, chores, he
 
 Running a household means juggling a shopping list, a budget, everyone's plans, chores, medicines, renewal dates and a drawer of important papers, usually across a dozen apps, group chats and sticky notes. **Kinnest** brings all of it into one warm, organised workspace that the whole family can understand at a glance.
 
-It is a complete front-end application: 14 connected pages, a shared data layer, light and dark themes, a responsive layout from phone to desktop, and an automated test suite. It runs entirely in the browser with **no framework, no build step and no dependencies**.
+It is a complete front-end application: 14 connected pages, a shared data layer, light and dark themes, a responsive layout from phone to desktop, and an automated test suite. It runs in the browser with **no framework, no build step and nothing to install**. Optional **family accounts** (sign-up, invites and live sync between everyone's devices) run on [Supabase](https://supabase.com) once you connect a project.
 
-> **Try it in seconds.** Kinnest opens with a sample family (the Rahmans) so every feature has something to show. Clear it from Settings when you're ready to add your own.
+> **Try it in seconds.** Kinnest opens with a sample family (the Rahmans) so every feature has something to show. With accounts connected, choose **Explore the demo family** on the sign-in screen.
 
 ## Highlights
 
 - **Everything connected.** A low household item goes onto the shopping list in one click, and ticking it off as bought restocks the inventory. Bought groceries become an expense with one button. Appointments, birthdays, due tasks and reminders all appear on the family calendar, read live from their own modules.
 - **One schedule, many views.** The dashboard, calendar and each person's profile are built from the same agenda, so they can never disagree.
 - **Made for the whole family.** Assign chores, see who's overloaded, open any member's profile to see their week, tasks, medicines and documents.
-- **Private by design.** Your data stays in your browser. There is no account, no server and no tracking.
+- **One family, every device.** Create a family account, invite everyone with a link or code, and changes show up on each person's phone within a second or two. Owners and admins manage who has access; it keeps working offline and catches up when you reconnect.
+- **Private by design.** No ads and no tracking. Each family's records and files are locked to its members by database rules, and without an account everything stays in your browser.
 - **Accessible.** WCAG AA contrast in both themes, full keyboard use, screen-reader labels, 40 px touch targets, reduced-motion and Windows High Contrast support.
 - **Robust.** Imported or corrupted data is repaired safely instead of crashing the app, and nearly every delete can be undone.
 
@@ -58,6 +59,7 @@ It is a complete front-end application: 14 connected pages, a shared data layer,
 | **Emergency contacts** | Grouped, favourites, tap to call on a phone |
 | **Family members** | Profiles with photo, colour and birthday, plus a profile view across every module |
 | **Family updates** | A noticeboard with pinned and important posts, and a feed of recent activity |
+| **Family accounts** | Sign up, sign in, password reset, start a family or join one by invite link or code, owner / admin / member roles, live sync, offline changes, switch between families |
 | **Everywhere** | Global search (<kbd>Ctrl</kbd>+<kbd>K</kbd>), notification centre, dark mode, backup and restore |
 
 See **[FEATURES.md](FEATURES.md)** for the full list.
@@ -74,6 +76,8 @@ python tools/serve.py
 
 Then open **http://localhost:5173**. ES modules don't load from `file://`, so opening `index.html` directly won't work. Any static server does the job; see **[INSTALLATION.md](INSTALLATION.md)** for alternatives and hosting.
 
+Out of the box Kinnest runs **without accounts**, saving to the browser. To turn on family accounts, create a free Supabase project and paste its URL and public key into `js/config/backend.js`: **[INSTALLATION.md → Family accounts](INSTALLATION.md#family-accounts-optional)** walks through it. To try accounts locally without Supabase, open **http://localhost:5173/?mock-backend=on**, which uses a pretend server inside the browser (two tabs act as two people).
+
 Run the tests:
 
 ```bash
@@ -86,7 +90,7 @@ npm test
 |---|---|
 | **Language** | Vanilla JavaScript (ES modules), HTML, CSS |
 | **Architecture** | Hash router with lazily loaded pages, a single store with subscriptions, pure "selector" functions for derived data |
-| **Storage** | `localStorage` for records, IndexedDB for document files |
+| **Storage** | `localStorage` for records, IndexedDB for document files; with accounts, Supabase (Postgres with row-level security, Auth, Storage, Realtime) and the local copy as an offline cache |
 | **Styling** | Design tokens in CSS custom properties, one component library, light and dark themes |
 | **Testing** | 60 tests on Node's built-in test runner, no packages to install |
 
@@ -94,7 +98,11 @@ npm test
 index.html            App shell
 css/                  tokens → components → layout → ui → pages
 js/app.js             Boot: load data, apply theme, start router
-js/core/              Store, formatting, selectors, agenda, links, search, notifications, files
+js/core/              Store, sync, backends, formatting, selectors, agenda, links, search, notifications, files
+js/account/           Sign-in screens, family set-up, invites and account settings
+js/config/backend.js  Supabase project URL and public key (empty = no accounts)
+js/dev/               Pretend backend for trying accounts on localhost
+supabase/schema.sql   Database tables, security rules and functions
 js/ui/                Modal, forms, toasts, charts, shared components
 js/pages/             One module per page
 tests/                Unit tests for the core logic
@@ -105,10 +113,11 @@ Read **[TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md)** for the data m
 
 ## Privacy and limitations
 
-- **Your data lives in this browser on this device.** Kinnest has no server, no sign-in and no sync. Other devices, and other people's phones, don't see your data. Use **Settings → Data & storage → Export** to save a backup file, and **Import** it on another browser or device.
-- Clearing the browser's site data deletes everything, including stored documents. Document files are **not** included in backups.
+- **Without an account**, data lives in this browser on this device only. Other devices don't see it. Use **Settings → Data & storage → Export** to save a backup file, and **Import** it elsewhere. Clearing the browser's site data deletes it.
+- **With a family account**, records and document files are stored in your Supabase project and only people in the family can read them. Each device keeps a copy so Kinnest opens instantly and works offline; signing out removes it. See the [privacy notice](privacy.html).
+- Document files are **not** included in backups.
 - Reminder alerts only work while a Kinnest tab is open.
-- The only outside request is for the two web fonts (DM Sans and Fraunces, from Google Fonts).
+- Without accounts, the only outside request is for the two web fonts (DM Sans and Fraunces, from Google Fonts). With accounts, Kinnest also loads the Supabase client from the jsDelivr CDN and talks to your Supabase project.
 - Kinnest is an organiser, not medical or financial advice.
 
 ## Documentation
@@ -121,6 +130,7 @@ Read **[TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md)** for the data m
 | [INSTALLATION.md](INSTALLATION.md) | Running, testing and hosting |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Reporting issues and development guidelines |
 | [BRANDING.md](BRANDING.md) | Name, logo, colour, type and components |
+| [privacy.html](privacy.html) | Privacy notice for people using family accounts |
 
 ## License
 

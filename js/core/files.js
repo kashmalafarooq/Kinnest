@@ -4,12 +4,18 @@
  * Uploaded files are kept as Blobs in IndexedDB, keyed by the document's id.
  * Their metadata (title, category, size…) lives in the main store.
  *
+ * Signed in to a family, files are uploaded to the family's private cloud
+ * folder and IndexedDB becomes a cache (keyed "<family id>/<document id>"),
+ * so a file opened once opens instantly next time.
+ *
  * Limits (documented in TECHNICAL_DOCUMENTATION.md):
- *  - Files stay in *this browser on this device* only; they are not synced.
- *  - Clearing site data in the browser deletes them.
+ *  - Without an account, files stay in *this browser on this device* only.
+ *  - Clearing site data in the browser deletes local (not cloud) files.
  *  - Browsers grant IndexedDB a share of free disk space; Kinnest also caps
  *    each file at MAX_FILE_SIZE to keep the app responsive.
  */
+
+import { session, isCloud } from "./backend.js";
 
 const DB_NAME = "kinnest-files";
 const DB_VERSION = 1;
@@ -85,10 +91,61 @@ export const describeType = (mime, name = "") =>
 
 export const isPreviewable = (mime = "") => mime.startsWith("image/") || mime === "application/pdf" || mime === "text/plain";
 
-export const saveFile = (id, blob) => tx("readwrite", (s) => s.put(blob, id));
-export const getFile = (id) => tx("readonly", (s) => s.get(id));
-export const deleteFile = (id) => tx("readwrite", (s) => s.delete(id));
-export const clearFiles = () => tx("readwrite", (s) => s.clear());
+const local = {
+  save: (key, blob) => tx("readwrite", (s) => s.put(blob, key)),
+  get: (key) => tx("readonly", (s) => s.get(key)),
+  delete: (key) => tx("readwrite", (s) => s.delete(key)),
+  clear: () => tx("readwrite", (s) => s.clear()),
+  deletePrefix: (prefix) => tx("readwrite", (s) => {
+    const req = s.openCursor();
+    req.onsuccess = () => {
+      const cursor = req.result;
+      if (!cursor) return;
+      if (String(cursor.key).startsWith(prefix)) cursor.delete();
+      cursor.continue();
+    };
+  }),
+};
+
+const cloud = () => (isCloud() && session.backend && session.family ? { files: session.backend.files, fid: session.family.id } : null);
+const cacheKey = (fid, id) => `${fid}/${id}`;
+
+export async function saveFile(id, blob) {
+  const c = cloud();
+  if (!c) return local.save(id, blob);
+  await c.files.upload(c.fid, id, blob);
+  try { await local.save(cacheKey(c.fid, id), blob); } catch { /* the cache is optional */ }
+}
+
+export async function getFile(id) {
+  const c = cloud();
+  if (!c) return local.get(id);
+  try {
+    const cached = await local.get(cacheKey(c.fid, id));
+    if (cached) return cached;
+  } catch { /* fall through to the cloud */ }
+  const blob = await c.files.download(c.fid, id);
+  try { await local.save(cacheKey(c.fid, id), blob); } catch { /* ignore */ }
+  return blob;
+}
+
+export async function deleteFile(id) {
+  const c = cloud();
+  if (!c) return local.delete(id);
+  try { await local.delete(cacheKey(c.fid, id)); } catch { /* ignore */ }
+  await c.files.remove(c.fid, [id]);
+}
+
+/** Delete every file: this browser's, or, signed in, the whole family's. */
+export async function clearFiles() {
+  const c = cloud();
+  if (!c) return local.clear();
+  try { await local.deletePrefix(`${c.fid}/`); } catch { /* ignore */ }
+  await c.files.removeAll(c.fid);
+}
+
+/** Forget cached copies of a family's files on this device (used when signing out). */
+export const forgetCachedFiles = (fid) => local.deletePrefix(`${fid}/`).catch(() => {});
 
 /** Rough usage estimate for the settings page (null if unsupported). */
 export async function estimateStorage() {

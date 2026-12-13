@@ -1,5 +1,6 @@
 /**
- * Settings: profile, family, preferences, notifications, and data.
+ * Settings: profile, family, preferences, notifications, data, and (when
+ * accounts are on) family members' access and your account.
  */
 
 import { html, render as paint, formatBytes } from "../core/utils.js";
@@ -14,13 +15,18 @@ import { delegate, combine, tabs, bindTabKeys } from "../ui/kit.js";
 import { exportBackup, readBackup } from "../core/backup.js";
 import { clearFiles, estimateStorage } from "../core/files.js";
 import { browserAlertStatus, enableBrowserAlerts, disableBrowserAlerts, sendTestAlert } from "../core/reminder-scheduler.js";
+import { session, isCloud, isAdmin, accountsAvailable } from "../core/backend.js";
+import { mountAccountPanel } from "../account/family-ui.js";
+import { linkMyProfile } from "../account/account.js";
 
-const TABS = [
+const ALL_TABS = [
   { value: "profile", label: "Profile & family", icon: "user" },
+  { value: "account", label: "Family & account", icon: "members" },
   { value: "preferences", label: "Preferences", icon: "settings" },
   { value: "notifications", label: "Notifications", icon: "bell" },
   { value: "data", label: "Data & storage", icon: "download" },
 ];
+const visibleTabs = () => ALL_TABS.filter((t) => t.value !== "account" || accountsAvailable());
 
 const NOTIFICATION_TYPES = [
   { key: "tasks", label: "Chores & tasks", hint: "Due today and overdue" },
@@ -33,10 +39,12 @@ const NOTIFICATION_TYPES = [
 ];
 
 const profileFields = () => [
-  { name: "name", label: "Your name", required: true, maxLength: 60, autocomplete: "name" },
-  { name: "email", label: "Email", type: "email", maxLength: 80, autocomplete: "email", hint: "Only stored in this browser." },
+  { name: "name", label: "Your name", required: true, maxLength: 60, autocomplete: "name", hint: isCloud() ? "Shown to your family." : "" },
+  isCloud()
+    ? { name: "email", label: "Email", type: "email", disabled: true, hint: "The email you sign in with." }
+    : { name: "email", label: "Email", type: "email", maxLength: 80, autocomplete: "email", hint: "Only stored in this browser." },
   { name: "memberId", label: "Which family member are you?", type: "select", placeholder: "Not linked", options: store.all("members").map((m) => ({ value: m.id, label: m.name })), hint: "Used for “added by”, new posts and your avatar." },
-  { name: "familyName", label: "Family name", required: true, maxLength: 60, placeholder: "e.g. The Rahman Family" },
+  { name: "familyName", label: "Family name", required: true, maxLength: 60, placeholder: "e.g. The Rahman Family", hint: isCloud() ? "Changes it for everyone in the family." : "" },
 ];
 
 const preferenceFields = () => [
@@ -49,7 +57,8 @@ const preferenceFields = () => [
 ];
 
 export function render({ el, params }) {
-  const ui = { tab: TABS.some((t) => t.value === params.tab) ? params.tab : "profile" };
+  const ui = { tab: visibleTabs().some((t) => t.value === params.tab) ? params.tab : "profile" };
+  let accountCleanup = null;
 
   paint(el, html`
     ${pageHeader({ title: "Settings", description: "Make Kinnest fit your family." })}
@@ -114,6 +123,52 @@ export function render({ el, params }) {
   }
 
   function dataPanel() {
+    return isCloud() ? cloudDataPanel() : localDataPanel();
+  }
+
+  function cloudDataPanel() {
+    const state = store.getState();
+    const counts = store.COLLECTIONS.filter((c) => c !== "activity").reduce((t, c) => t + state[c].length, 0);
+    const admin = isAdmin();
+    return html`
+      <section class="card settings-card">
+        <header class="card__header"><div><h2 class="card__title">Where your data lives</h2><p class="card__subtitle">${session.family.name}'s records are kept in your family's private cloud space and shared with everyone who has access.</p></div></header>
+        <dl class="storage-facts">
+          <div><dt>Family records</dt><dd>${counts} records · a copy is kept on this device so Kinnest opens instantly and works offline</dd></div>
+          <div><dt>Document files</dt><dd data-region="idb-usage">Checking…</dd></div>
+          <div><dt>Status</dt><dd>${{ synced: "Synced with your family", syncing: "Saving changes…", offline: "Offline: changes are saved here and sent when you reconnect", error: "Some changes haven't been sent yet. Kinnest keeps trying.", idle: "Connecting…" }[session.sync]}</dd></div>
+        </dl>
+        <ul class="plain-list text-sm text-muted">
+          <li>Only people in ${session.family.name} can read its records and files. Manage who has access under <a href="#/settings?tab=account">Family & account</a>.</li>
+          <li>Signing out removes the copy on this device; the records stay in your account.</li>
+          <li>Backups include all records and settings but <strong>not document files</strong>.</li>
+        </ul>
+      </section>
+      <section class="card settings-card">
+        <header class="card__header"><div><h2 class="card__title">Backup & restore</h2><p class="card__subtitle">Keep your own copy of the family's data, or bring in a backup.</p></div></header>
+        <div class="settings-actions">
+          <div class="settings-action">
+            <div><p class="settings-action__title">Export a backup</p><p class="settings-action__text">Downloads a .json file with every record and setting.</p></div>
+            <button type="button" class="btn btn--secondary" data-action="export">${ic("download")}Export</button>
+          </div>
+          ${admin ? html`<div class="settings-action">
+            <div><p class="settings-action__title">Import a backup</p><p class="settings-action__text">Replaces all of ${session.family.name}'s records, for everyone, with the backup's contents.</p></div>
+            <label class="btn btn--secondary">${ic("upload")}Import…<input type="file" class="sr-only" accept=".json,application/json" data-import></label>
+          </div>` : ""}
+        </div>
+      </section>
+      ${admin ? html`<section class="card settings-card settings-card--danger">
+        <header class="card__header"><div><h2 class="card__title">Start over</h2><p class="card__subtitle">Admins only. Affects everyone in the family.</p></div></header>
+        <div class="settings-actions">
+          <div class="settings-action">
+            <div><p class="settings-action__title">Clear all family records</p><p class="settings-action__text">Deletes every record and document file in ${session.family.name}, on every device. People keep their access.</p></div>
+            <button type="button" class="btn btn--danger" data-action="clear">${ic("trash")}Clear records</button>
+          </div>
+        </div>
+      </section>` : ""}`;
+  }
+
+  function localDataPanel() {
     const state = store.getState();
     const counts = store.COLLECTIONS.filter((c) => c !== "activity").reduce((t, c) => t + state[c].length, 0);
     return html`
@@ -125,7 +180,7 @@ export function render({ el, params }) {
           <div><dt>Status</dt><dd>${store.isStorageAvailable() ? "Saving automatically in this browser" : html`<span class="text-danger">Storage is unavailable (private browsing?). Changes will be lost when you close the tab.</span>`}</dd></div>
         </dl>
         <ul class="plain-list text-sm text-muted">
-          <li>Data stays in <strong>this browser on this device</strong>. Other devices and family members' phones don't see it, and there's no account or sync.</li>
+          <li>Data stays in <strong>this browser on this device</strong>. Other devices and family members' phones don't see it${accountsAvailable() ? html`. <a href="#/settings?tab=account">Create a free account</a> to share it with your family` : ", and there's no account or sync"}.</li>
           <li>Clearing this site's data in your browser deletes everything. Export a backup regularly.</li>
           <li>Backups include all records and settings but <strong>not document files</strong>, which stay in the browser's file storage.</li>
         </ul>
@@ -172,10 +227,17 @@ export function render({ el, params }) {
   }
 
   function draw() {
-    paint($("tabs"), tabs(TABS, ui.tab, "Settings sections"));
+    accountCleanup?.();
+    accountCleanup = null;
+    paint($("tabs"), tabs(visibleTabs(), ui.tab, "Settings sections"));
     const panel = $("panel");
     panel.id = `panel-${ui.tab}`;
     panel.setAttribute("aria-labelledby", `tab-${ui.tab}`);
+    if (ui.tab === "account") {
+      paint(panel, html`<div class="stack settings-panel" data-region="account"></div>`);
+      accountCleanup = mountAccountPanel(panel.firstElementChild);
+      return;
+    }
     paint(panel, html`<div class="stack settings-panel">${{ profile: profilePanel, preferences: preferencesPanel, notifications: notificationsPanel, data: dataPanel }[ui.tab]()}</div>`);
     if (ui.tab === "preferences") updatePreview();
     if (ui.tab === "data") {
@@ -201,6 +263,17 @@ export function render({ el, params }) {
       const fields = profileFields();
       const v = readValues(form, fields);
       if (!showErrors(form, validateValues(fields, v))) return;
+      if (isCloud()) {
+        const s = store.getSettings();
+        if (v.familyName !== s.familyName) store.updateSettings({ familyName: v.familyName });
+        try {
+          if (v.name !== s.profile.name || v.memberId !== s.profile.memberId) await linkMyProfile(v.memberId, v.name);
+          toast.success("Profile saved.");
+        } catch (err) {
+          toast.error(err.message, { title: "Profile not saved" });
+        }
+        return;
+      }
       store.updateSettings({ profile: { name: v.name, email: v.email, memberId: v.memberId }, familyName: v.familyName });
       toast.success("Profile saved.");
     } else {
@@ -241,6 +314,18 @@ export function render({ el, params }) {
   }
 
   async function clearAll() {
+    if (isCloud()) {
+      const ok = await confirmDialog({
+        title: `Clear all of ${session.family.name}'s records?`,
+        message: "This permanently deletes every record and document file in the family, for everyone, on every device. Preferences and people's access are kept. This can't be undone, so export a backup first if you need one.",
+        confirmLabel: "Delete everything",
+      });
+      if (!ok) return;
+      store.clearAllRecords();
+      try { await clearFiles(); } catch { /* files may already be gone */ }
+      toast.success("All family records were cleared.", { title: "Fresh start" });
+      return;
+    }
     const ok = await confirmDialog({
       title: "Clear all family data?",
       message: "This permanently deletes every record and stored document file in this browser. Preferences are kept. This can't be undone, so export a backup first if you need one.",
@@ -295,7 +380,10 @@ export function render({ el, params }) {
       }
     }),
     // Redraw only when data changes elsewhere (e.g. another tab); keep in-progress form edits otherwise.
+    () => accountCleanup?.(),
     store.subscribe((ev) => {
+      if (ui.tab === "account") return; // the account panel redraws itself
+      if (ev.remote && ui.tab === "profile") return; // keep in-progress edits when family members change things
       if (ev.type === "replace" || ev.type === "sync") draw();
       else if (ui.tab === "data" && ev.type !== "settings") draw();
       else if (ui.tab === "notifications" && ev.type === "settings") draw();

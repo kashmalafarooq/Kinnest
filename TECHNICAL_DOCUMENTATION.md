@@ -8,7 +8,7 @@ How Kinnest is put together: architecture, data model, the store API, rendering,
 
 ## Overview
 
-Kinnest is a single-page application written in **vanilla JavaScript (ES modules), HTML and CSS**. There is no framework, no bundler and no runtime dependency; the browser loads the source files directly.
+Kinnest is a single-page application written in **vanilla JavaScript (ES modules), HTML and CSS**. There is no framework, no bundler and nothing to install; the browser loads the source files directly. The one optional dependency, the Supabase client, is loaded from a CDN only when [family accounts](#family-accounts) are turned on.
 
 ```
              ┌──────────────┐   subscribe()   ┌──────────────────────────────┐
@@ -34,7 +34,8 @@ Four ideas shape the code:
 ## Project structure
 
 ```
-index.html               App shell: sidebar, top bar, <main id="outlet">, toast region
+index.html               App shell: sidebar, top bar, <main id="outlet">, toast region, #auth-root
+privacy.html             Privacy notice for family accounts
 site.webmanifest         Name, icons and colours for "add to home screen"
 css/
   tokens.css             Design tokens: colour, type, spacing, radius, shadow (light + dark)
@@ -42,11 +43,20 @@ css/
   layout.css             Sidebar, top bar, page grid, responsive breakpoints
   ui.css                 Modals, toasts, dropdowns, charts, reduced-motion & forced-colors
   pages.css              Page-specific layouts
+  account.css            Sign-in screens, sync status, invites, account settings
 js/
   app.js                 Boot: load data, apply preferences, mount layout, start router
   config/routes.js       The 14 routes: path, label, title, group, icon, lazy loader
+  config/backend.js      Supabase project URL + public key (empty = accounts off)
+  account/
+    account.js           Start-up flow (sign in → pick family) and account actions
+    auth-screens.js      Sign in, sign up, reset password, start or join a family
+    family-ui.js         Invites, roles, switch family, "which one is you?", account settings
   core/
     store.js             State, validation, persistence, events, import/export
+    backend.js           Chooses the backend; shared session state (mode, user, family, sync)
+    backend-supabase.js  Supabase: auth, families, records, realtime, storage
+    sync.js              Keeps the store in step with the cloud (diff, push, live updates, outbox)
     format.js            Dates, times, money, relative phrases, repeat maths
     selectors.js         Derived data shared by pages, dashboard and notifications
     agenda.js            The combined family schedule
@@ -63,6 +73,8 @@ js/
   layout/                Sidebar and top bar
   ui/                    Modal, form builder, confirm, toast, dropdown, charts, page kit
   pages/                 One module per page
+  dev/mock-backend.js    Pretend server for trying accounts on localhost (?mock-backend=on)
+supabase/schema.sql      Tables, row-level security, functions, realtime and storage bucket
 tests/                   Node test runner suites + setup shim
 tools/
   serve.py               No-cache local server (port 5173)
@@ -74,15 +86,16 @@ docs/screenshots/        Images used in the README
 ## Boot sequence
 
 1. An inline script in `index.html` reads the saved theme and sidebar state **before first paint**, so there is no light/dark flash.
-2. `app.js` calls `store.init()`, which loads data in this order:
+2. If family accounts are configured, `account.resolveStart()` runs first: it finishes any email link (confirmation or password reset), then shows the sign-in screens until the person is signed in to a family or chooses the demo. See [Family accounts](#family-accounts).
+3. `app.js` calls `store.init()`. Signed in, it opens this device's cached copy of the family (`kinnest.cloud.<user>.<family>`) and sync fetches the cloud copy. Otherwise it loads data in this order:
    1. saved Kinnest data (`kinnest.data.v1`);
    2. otherwise, data from the earlier **HomeHub** prototype (`homehub_data`), migrated once;
    3. otherwise, the demo family from `seed.js`.
 
    If the saved JSON can't be parsed, a copy is kept under `kinnest.data.v1.corrupt.<timestamp>` (only the latest copy), the demo data is loaded, and a toast offers to download the unreadable copy.
-3. Preferences are applied (theme, currency, date and time format, week start).
-4. The sidebar and top bar mount; keyboard shortcuts are bound; a one-minute timer keeps "today" fresh across midnight.
-5. The router renders the current page, then the reminder scheduler starts.
+4. Preferences are applied (theme, currency, date and time format, week start).
+5. The sidebar and top bar mount; keyboard shortcuts are bound; a one-minute timer keeps "today" fresh across midnight.
+6. The router renders the current page, then the reminder scheduler starts. Signed in, sync starts too.
 
 ## Routing
 
@@ -136,7 +149,8 @@ const off = store.subscribe((e) => {
 - Everything is saved as one JSON document under `kinnest.data.v1`, with a `version` field (`SCHEMA_VERSION = 1`) for future migrations.
 - If the browser refuses to save (storage full or blocked), the change stays in memory and an `error` event lets the UI warn the user.
 - A `storage` event listener keeps several open tabs in sync.
-- The API is synchronous and small on purpose, so it could later be backed by a server client without changing the pages.
+- The API is synchronous and small on purpose. That is how family accounts were added without changing the pages: `sync.js` watches the store and talks to the server, and applies other people's changes through `hydrate()`, `applyRemote()` and `applyRemoteSettings()`, whose events carry `remote: true`.
+- The theme and sidebar state are also written to `kinnest.ui`, so the pre-paint script works whichever data key is active.
 
 ## Data model
 
@@ -212,6 +226,7 @@ Document details live in the store; the **files** live in IndexedDB (`js/core/fi
 - Maximum size: 10 MB per file. The browser decides the total quota; Settings shows the estimate.
 - PDFs and images preview in the app; other types download.
 - Files are **not** part of JSON backups; the backup includes a note saying so. **Clear data** deletes them too.
+- Signed in to a family, `saveFile`, `getFile` and `deleteFile` keep the same signatures but upload to the family's private Supabase Storage folder (`documents/<family id>/<document id>`). IndexedDB becomes a cache keyed `<family id>/<document id>`, cleared on sign-out.
 
 ## Notifications and reminder alerts
 
@@ -222,6 +237,62 @@ Document details live in the store; the **files** live in IndexedDB (`js/core/fi
 
 - **Export** downloads `exportData()` as JSON, with `app`, `exportedAt` and a note about files.
 - **Import** (`js/core/backup.js`) accepts JSON up to 5 MB, checks it with `validateBackup()` (is it Kinnest data? is it from a newer version?), shows a summary of what will be replaced, and then runs the whole file through the same normalisation as everything else.
+
+## Family accounts
+
+Accounts are optional and off until `js/config/backend.js` holds a Supabase project URL and public (anon) key. Setup steps are in [INSTALLATION.md](INSTALLATION.md#family-accounts-optional).
+
+### Modes
+
+| Mode | When | Data |
+|---|---|---|
+| `local` | No backend configured | `kinnest.data.v1` in this browser, as before |
+| `demo` | Backend configured, visitor chose **Explore the demo family** | Same as local, with sign-up prompts |
+| `cloud` | Signed in to a family | Supabase, with a local cache and outbox |
+
+`js/core/backend.js` holds the shared `session` (`mode`, `user`, `family` with `role` and linked `memberId`, people with access, `sync` status) and picks the backend. Both backends implement one interface (`auth`, `families`, `data`, `files`), so the app never calls Supabase directly.
+
+### Database
+
+`supabase/schema.sql` creates:
+
+| Table | Holds |
+|---|---|
+| `families` | Name and **shared** settings (family name, currency, budget, categories) |
+| `family_members` | Which user belongs to which family, `role` (owner, admin, member), linked member profile |
+| `family_invites` | 10-character codes, role, expiry (7 days), uses (max 20) |
+| `records` | Every record: `(family_id, collection, id)` primary key, the record as `jsonb`, a `deleted` flag, `updated_at`, `updated_by` |
+
+Records are stored as JSON rather than 14 tables, so the browser's normalisation stays the single source of the data model and adding a field needs no migration. Deletions are soft (`deleted = true`) so other devices hear about them through Realtime, whose filtered subscriptions don't deliver `DELETE` events.
+
+**Security** is enforced by Postgres row-level security, not by the app:
+
+- Every table has RLS on. A signed-in user can read and write `records`, and read `families` and `family_members`, only for families they belong to (`is_family_member()`). Anonymous visitors can read nothing.
+- Membership changes only happen through `SECURITY DEFINER` functions that check the caller's role: `create_family`, `create_invite` and `revoke` (admins), `preview_invite`, `join_family`, `set_member_role` and `remove_family_member` (admins, never the owner), `leave_family`, `delete_family` (owner), `delete_my_account` (hands owned families to the next admin or member, or deletes them).
+- A trigger stamps `updated_at` / `updated_by` and stops a record being moved to another family.
+- Storage policies allow a file path only if its first folder is a family the user belongs to.
+- Personal preferences (theme, date format, notification choices) are **not** shared; they stay on each device.
+
+### Sync
+
+`js/core/sync.js` keeps the store and the cloud in step without the pages knowing:
+
+1. **Open:** the cached copy renders at once; `data.load()` fetches the family; unsent local changes in the outbox are merged on top; `store.hydrate()` replaces the state.
+2. **Local changes:** after any store event that isn't `remote`, sync diffs every record against a *shadow* of what the server last confirmed (object identity first, JSON only when the object changed) and upserts the differences in one request, 400 ms later. This catches every kind of write (add, edit, delete, batch, import, clear) with no changes to the pages.
+3. **Shared settings** changes are sent to `families.settings`.
+4. **Live updates:** a Realtime channel per family delivers other people's record, settings and membership changes, applied with `applyRemote()`. A save echoing back, or an older version arriving after a newer local edit, is ignored.
+5. **Offline:** unsent keys are kept in `kinnest.outbox.<user>.<family>`, so they survive a reload; they're pushed when the browser comes back online, after a full refresh. Conflicts are per record, latest save wins.
+6. **Lost access:** if you're removed or the family is deleted, a dialog explains, the cache is deleted and you're taken back to family set-up.
+
+The top bar shows the state (Synced, Saving…, Offline, Not synced). Signing out sends anything pending first (or warns if it can't), then removes the family's cache and cached files from the device.
+
+### Email links
+
+Confirmation and password-reset emails link back to the page Kinnest is served from. `backend-supabase.js` reads the token from the URL hash before the router starts, then replaces the hash with `#/dashboard`. Supabase must list that address under its redirect URLs.
+
+### Mock backend
+
+`js/dev/mock-backend.js` implements the same interface with `localStorage` as the "server" (`kinnest.mock.db`), `sessionStorage` for the signed-in person (so each tab can be someone different), a `BroadcastChannel` for live updates and IndexedDB for files. It applies the same permission rules as the SQL. It only loads on `localhost` with `?mock-backend=on`.
 
 ## Styling and theming
 
@@ -256,6 +327,8 @@ npm test          # or: node --test tests/
 
 `tests/setup.js` provides an in-memory `localStorage` and a minimal `window`, so the browser modules run unchanged in Node. Node runs each test file in its own process, so suites don't share state.
 
+Family accounts were tested end to end against a **real Supabase project**, with two separate browsers as two people: sign-up, creating a family, records reaching the database, invite links, joining, live sync of adds, edits, deletes and shared settings (about one second), a document uploaded by one person and opened by the other, the database refusing a member's admin actions and another family's data, offline changes sent on reconnect, a role change reaching the other person live, removing someone, and signing out and back in. The test accounts were deleted afterwards. The same flows, plus more edge cases, were tested against the mock backend with two tabs acting as two people: sign-up validation, creating a family, the invite dialog, joining by link, "which one is you?", live add / edit / delete and shared settings in both directions, personal settings staying personal, offline changes and the outbox surviving a reload, role changes, members being refused admin actions, removing someone, document files uploaded by one person and opened by another, sign-out removing the local copy, wrong passwords, password reset, bringing browser data into a new family, deleting a family, demo mode, and the phone layout.
+
 The UI was also tested by hand in the browser at phone, tablet and desktop sizes in both themes: every module's add, edit, validate, delete and undo cycle, repeats, cross-module links, search, notifications, settings, backup validation, storage-full handling, cross-tab sync, very long text and empty states.
 
 ## Browser support
@@ -264,7 +337,11 @@ A current version of Chrome, Edge, Firefox or Safari. Kinnest relies on ES modul
 
 ## Known limitations
 
-- **Single device, single browser.** No accounts, sync or sharing between family members' devices. Use backup and restore to move data.
+- **Without accounts, single device and browser.** Use backup and restore to move data, or connect [family accounts](#family-accounts).
+- Accounts use email and password only; there is no social sign-in yet.
+- Everyone in a family can edit everything; roles control who manages access, not who can edit which records.
+- Sync conflicts are resolved per record (the latest save wins), not per field.
+- Free Supabase projects pause after a week without use and must be restored from the dashboard.
 - Document files are not included in backups.
 - Reminder alerts only fire while a Kinnest tab is open; there is no push service.
 - No offline install: there is no service worker, and the web fonts come from Google Fonts (the app falls back to system fonts if they can't load).
